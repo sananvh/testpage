@@ -20,7 +20,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       <JsonLd data={[webPage("WebPage", locale, `/${locale}`, t.meta.title, t.meta.description), ...(faqs.length ? [faqLd(faqs, locale, `/${locale}`)] : [])]} />
       <Hero locale={locale} t={t} />
-      <GlobalEvents t={t} />
+      <GlobalEvents locale={locale} t={t} />
       <TrustMarquee t={t} partners={partners} />
       <About locale={locale} t={t} />
       <Services locale={locale} t={t} services={getServices(locale)} />

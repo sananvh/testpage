@@ -15,9 +15,22 @@ import s from "./home.module.css";
 type L = { locale: Locale; t: Dictionary };
 
 /** Global events where Cyberpoint provided cybersecurity services (texts: Saytın mətnləri → Ana səhifə). */
-export function GlobalEvents({ t }: { t: Dictionary }) {
+/** "YYYY-MM" of an event; older saved lists without a date fall back to a year in the place text. */
+const eventKey = (ev: { date?: string; place: string }) => (/^\d{4}-\d{2}$/.test(ev.date ?? "") ? ev.date! : (ev.place.match(/\b(19|20)\d{2}\b/)?.[0] ?? "9999") + "-00");
+
+function eventWhen(ev: { date?: string; place: string }, locale: Locale) {
+  if (!/^\d{4}-\d{2}$/.test(ev.date ?? "")) return ev.place;
+  const [y, m] = ev.date!.split("-").map(Number);
+  const tag = { az: "az-Latn-AZ", en: "en-GB", ru: "ru-RU" }[locale];
+  const when = new Intl.DateTimeFormat(tag, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, 15)));
+  return ev.place ? `${ev.place} · ${when}` : when;
+}
+
+export function GlobalEvents({ locale, t }: L) {
   const e = t.home.events;
   if (!e.items.length) return null;
+  // In the order they took place (oldest first).
+  const items = [...e.items].sort((a, b) => eventKey(a).localeCompare(eventKey(b)));
   return (
     <section className={s.events} aria-labelledby="events-title">
       <div className="container">
@@ -33,7 +46,7 @@ export function GlobalEvents({ t }: { t: Dictionary }) {
           </Reveal>
         </div>
         <ul className={s.eventGrid}>
-          {e.items.map((ev, i) => (
+          {items.map((ev, i) => (
             <Reveal as="li" key={`${ev.name}-${i}`} delay={i * 0.08} className={s.eventCard}>
               <span className={s.eventRole}>
                 <Icon name="shield" />
@@ -43,7 +56,7 @@ export function GlobalEvents({ t }: { t: Dictionary }) {
               <span className={s.eventFull}>{ev.full}</span>
               <span className={s.eventPlace}>
                 <Icon name="pin" />
-                {ev.place}
+                {eventWhen(ev, locale)}
               </span>
             </Reveal>
           ))}

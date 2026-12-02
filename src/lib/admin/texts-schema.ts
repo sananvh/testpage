@@ -68,7 +68,7 @@ const KEY_LABELS: Record<string, string> = {
   vendors: "Vendorlar bölməsinin başlığı", company: "“Şirkət” bölməsi", team: "“Komanda” bölməsi", map: "Xəritə linkinin yazısı", updated: "Yenilənmə tarixi yazısı",
   notTranslated: "Tərcümə olunmayıb bildirişi", prev: "“Əvvəlki”", next: "“Növbəti”", empty: "Nəticə yoxdur mesajı", hint: "İpucu", results: "“nəticə” sözü",
   home: "Ana səhifə", ask: "Sual bölməsinin başlığı", askText: "Sual bölməsinin mətni", tagline: "Şüar (footer)", rights: "Hüquqlar sətri",
-  greeting: "Salamlama mesajı", newBadge: "“Yeni” nişanı", visit: "Sayta keçid düyməsi", apps: "Tətbiqlər yazısı", full: "Tam adı", place: "Şəhər · il", role: "Rol (hər kartda)", placeholder: "Yazı sahəsində ipucu", privacy: "Məxfilik", launcher: "Açma düyməsinin adı (ekran oxuyucu)",
+  greeting: "Salamlama mesajı", newBadge: "“Yeni” nişanı", visit: "Sayta keçid düyməsi", apps: "Tətbiqlər yazısı", full: "Tam adı", place: "Şəhər", date: "Tarix (İİİİ-AA, məs. 2026-05): kartlar bu tarixə görə sıralanır", role: "Rol (hər kartda)", placeholder: "Yazı sahəsində ipucu", privacy: "Məxfilik", launcher: "Açma düyməsinin adı (ekran oxuyucu)",
 };
 const human = (k: string) => KEY_LABELS[k] ?? k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());
 
