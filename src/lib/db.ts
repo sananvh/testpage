@@ -150,6 +150,11 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Rate limits and login lockouts (src/lib/security.ts): one row per counted hit, kept 24 hours.
+-- Stored here so they survive restarts and cannot be flushed by a flood of unique keys.
+CREATE TABLE IF NOT EXISTS rate_hits (key TEXT NOT NULL, ts INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS rate_hits_key_ts ON rate_hits (key, ts);
 `;
 
 /** Adds columns introduced after a database was first created (idempotent). */

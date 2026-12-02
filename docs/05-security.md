@@ -6,7 +6,7 @@ was reproduced, fixed and re-tested with the same attack.
 | # | Severity | Finding | Fix |
 |---|---|---|---|
 | 1 | Critical | Next.js 15.5.4 / React 19.1.1 with published advisories incl. unauthenticated RCE (React Server Components) | Next.js 15.5.29, React 19.1.10; Swiper 12, Nodemailer 10, sharp/postcss pinned via `overrides`. `npm audit`: 0 vulnerabilities |
-| 2 | High | Rate limits read the visitor-controlled first `X-Forwarded-For` entry (login brute force, form spam, AI cost) | Real IP from the proxy-appended entry (`src/lib/security.ts`), per-account login lockout (10 failures / 15 min), daily caps, bounded limiter memory |
+| 2 | High | Rate limits read the visitor-controlled first `X-Forwarded-For` entry (login brute force, form spam, AI cost) | Real IP from the proxy-appended entry (`src/lib/security.ts`), per-account login lockout (10 failures / 15 min), daily caps; counters stored in SQLite (see 3.2 below) |
 | 3 | Medium | No request size limit on `/api/forms` and `/api/assistant` (30 MB accepted) | Hard caps: 6 MB forms, 16 KB assistant (413 / rejected before parsing) |
 | 4 | Medium | Admin cookie valid after logout / password change | Server-side sessions (hashed random tokens): logout, password change and user removal revoke them; 2 h idle and 12 h absolute timeout |
 | 5 | Medium | Assistant accepted forged history, chat overwrite, unlimited tool use | History kept on the server and append-only; 40 messages per conversation, 20 per 10 min per conversation, daily AI cap (`ASSISTANT_DAILY_LIMIT`), max 1500 output tokens; consultation tool limited per visitor, conversation and day |
@@ -19,6 +19,13 @@ was reproduced, fixed and re-tested with the same attack.
 Passed: SQL injection, stored XSS (forms, chats, news, site texts, JSON-LD), path traversal, admin access
 control, CSRF (Next.js origin check), open redirect, Host-header injection, email header injection,
 upload type checks, secrets in Git, Docker user/ports.
+
+### External penetration test (December 2026)
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 3.1 | Medium | Admin pages rendered their data into the body of the 307 redirect for visitors without a session (only the layout checked the session), and opening a submission/chat marked it read during the GET render | `src/middleware.ts` redirects `/admin/*` (except `/admin/login*`) without a well-formed `cp_admin` cookie before anything renders; every panel page calls `requireAdmin()` first (also stops pending-2FA sessions); "read" is set by a server action from `MarkRead` after the page loads |
+| 3.2 | Medium | Rate limits and login lockouts lived in memory: lost on restart and wiped by a flood of 50,000 unique keys | Counters stored in SQLite (`rate_hits`, pruned after 24 h); survive restarts and floods; same API in `src/lib/security.ts` |
 
 ## Two-factor login (admin panel)
 

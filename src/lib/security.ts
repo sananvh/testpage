@@ -1,4 +1,5 @@
 import "server-only";
+import { get, run } from "./db";
 
 /**
  * Visitor IP for rate limiting.
@@ -27,52 +28,47 @@ export function clientIp(h: Headers): string {
   return h.get("x-real-ip")?.trim().slice(0, 64) || "local";
 }
 
-/* ---------- In-memory sliding-window limiter (per process), with bounded memory ---------- */
-const buckets = new Map<string, number[]>();
-const MAX_KEYS = 50_000;
-let lastSweep = 0;
+/* ---------- Sliding-window limiter, persisted in SQLite (table rate_hits) ----------
+ * Counters survive restarts and redeploys, and there is no in-memory cap that a flood of unique
+ * keys could use to wipe them. Rows older than the longest window in use (24 h) are pruned. */
+const KEEP_MS = 24 * 60 * 60 * 1000;
+const PRUNE_EVERY_MS = 60 * 1000;
+let lastPrune = 0;
 
-function sweep(now: number) {
-  if (now - lastSweep < 60_000 && buckets.size < MAX_KEYS) return;
-  lastSweep = now;
-  for (const [k, v] of buckets) if (!v.length || now - v[v.length - 1] > 24 * 60 * 60 * 1000) buckets.delete(k);
-  if (buckets.size >= MAX_KEYS) buckets.clear(); // last resort under a flood of unique keys
-}
+const k = (key: string) => key.slice(0, 200);
 
-function recent(key: string, windowMs: number, now: number): number[] {
-  return (buckets.get(key) ?? []).filter((t) => now - t < windowMs);
+function prune(now: number) {
+  if (now - lastPrune < PRUNE_EVERY_MS) return;
+  lastPrune = now;
+  run("DELETE FROM rate_hits WHERE ts < ?", now - KEEP_MS);
 }
 
 /** Records one hit and returns false when `max` hits already happened within `windowMs`. */
 export function rateLimit(key: string, max: number, windowMs: number): boolean {
   const now = Date.now();
-  sweep(now);
-  const list = recent(key, windowMs, now);
-  if (list.length >= max) {
-    buckets.set(key, list);
-    return false;
-  }
-  list.push(now);
-  buckets.set(key, list);
-  return true;
+  prune(now);
+  // Count and insert in one statement, so the check and the hit cannot be separated.
+  const res = run(
+    "INSERT INTO rate_hits (key, ts) SELECT ?, ? WHERE (SELECT COUNT(*) FROM rate_hits WHERE key = ? AND ts > ?) < ?",
+    k(key), now, k(key), now - windowMs, max,
+  );
+  return Number(res.changes) > 0;
 }
 
 /** Number of recorded hits for `key` within `windowMs`, without recording a new one. */
 export function hits(key: string, windowMs: number): number {
-  return recent(key, windowMs, Date.now()).length;
+  return get<{ n: number }>("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND ts > ?", k(key), Date.now() - windowMs)?.n ?? 0;
 }
 
 /** Records a hit without checking a limit (e.g. a failed login for an account). */
 export function recordHit(key: string) {
   const now = Date.now();
-  sweep(now);
-  const list = recent(key, 24 * 60 * 60 * 1000, now);
-  list.push(now);
-  buckets.set(key, list);
+  prune(now);
+  run("INSERT INTO rate_hits (key, ts) VALUES (?, ?)", k(key), now);
 }
 
 export function clearHits(key: string) {
-  buckets.delete(key);
+  run("DELETE FROM rate_hits WHERE key = ?", k(key));
 }
 
 /* ---------- Request bodies with a hard size cap ---------- */
