@@ -5,11 +5,14 @@ import TextsEditor from "@/components/admin/TextsEditor";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { resetTexts, saveTexts } from "../../../actions";
 import { requireAdmin } from "@/lib/auth";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-export default async function TextsGroup({ params, searchParams }: { params: Promise<{ group: string }>; searchParams: Promise<{ saved?: string; reset?: string }> }) {
+export default async function TextsGroup({ params, searchParams }: { params: Promise<{ group: string }>; searchParams: Promise<SearchParams> }) {
   await requireAdmin();
   const { group } = await params;
-  const { saved, reset } = await searchParams;
+  const sp = await searchParams;
+  const saved = firstParam(sp.saved);
+  const reset = firstParam(sp.reset);
   const g = TEXT_GROUPS.find((x) => x.key === group);
   if (!g) notFound();
   const sections = groupSections(group);

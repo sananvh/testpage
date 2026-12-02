@@ -6,8 +6,9 @@ import PageHero from "@/components/ui/PageHero";
 import Icon from "@/components/Icon";
 import { Link } from "@/components/motion/ViewTransitions";
 import s from "../pages.module.css";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-type P = { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string }> };
+type P = { params: Promise<{ locale: string }>; searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ params }: P) {
   const { locale } = await params;
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: P) {
 
 export default async function SearchPage({ params, searchParams }: P) {
   const { locale, t } = await resolve(params);
-  const q = ((await searchParams).q ?? "").slice(0, 100);
+  const q = firstParam((await searchParams).q, 100);
   const hits = search(q, locale);
   const sp = t.pages.search;
   return (

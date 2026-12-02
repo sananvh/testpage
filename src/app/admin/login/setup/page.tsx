@@ -4,11 +4,13 @@ import QRCode from "qrcode";
 import { getPending } from "@/lib/auth";
 import { otpauthUri } from "@/lib/totp";
 import { confirmTwoFactorSetup, finishTwoFactorSetup } from "../../actions";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function SetupPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const pending = await getPending(["setup", "codes"]);
   if (!pending) redirect("/admin/login");
-  const { error } = await searchParams;
+  const sp = await searchParams;
+  const error = firstParam(sp.error);
 
   if (pending.stage === "codes") {
     let codes: string[] = [];

@@ -11,6 +11,10 @@ import { clearHits, clientIp, hits, rateLimit, recordHit } from "@/lib/security"
 import { get, run, UPLOAD_DIR, PRIVATE_DIR } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { columnsOf, LOCALES, resources, SETTING_KEYS } from "@/lib/admin/resources";
+import { LINK_ERROR, safeLink } from "@/lib/url";
+
+/** Settings that are links (validated on save, see src/lib/url.ts). */
+const SETTING_LINKS: [string, string][] = [["map_url", "Xəritə linki"], ["linkedin", "LinkedIn"], ["facebook", "Facebook"], ["instagram", "Instagram"], ["x", "X (Twitter)"]];
 
 const IMAGE_TYPES: Record<string, string> = { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif" };
 const MAX_IMAGE = 5 * 1024 * 1024;
@@ -35,7 +39,8 @@ export async function login(formData: FormData) {
   const acct = `login-acct:${email}`;
   if (hits(acct, LOGIN_WINDOW) >= 10) back("/admin/login", { error: TOO_MANY });
   const user = get<{ id: number; password_hash: string; totp_enabled: number }>("SELECT id, password_hash, totp_enabled FROM users WHERE lower(email) = ?", email);
-  const ok = user ? verifyPassword(password, user.password_hash) : (verifyPassword(password, (dummyHash ??= hashPassword(crypto.randomBytes(16).toString("hex")))), false);
+  // Unknown email: check against a dummy hash anyway, so both cases take the same time.
+  const ok = user ? await verifyPassword(password, user.password_hash) : (await verifyPassword(password, (dummyHash ??= await hashPassword(crypto.randomBytes(16).toString("hex")))), false);
   if (!user || !ok) {
     recordHit(acct);
     back("/admin/login", { error: "E-poçt və ya şifrə yanlışdır." });
@@ -196,6 +201,7 @@ export async function saveResource(key: string, id: number | null, formData: For
         if (clash) throw new Error("Bu slug artıq istifadə olunur.");
       }
       if (f.type === "date" && values[f.name] && !/^\d{4}-\d{2}-\d{2}$/.test(String(values[f.name]))) throw new Error("Tarix formatı yanlışdır.");
+      if (f.type === "url" && values[f.name] && !safeLink(values[f.name], { httpsOnly: f.httpsOnly })) throw new Error(LINK_ERROR(f.label, f.httpsOnly));
     }
   } catch (e) {
     back(editUrl, { error: e instanceof Error ? e.message : "Xəta baş verdi." });
@@ -254,8 +260,12 @@ export async function deleteSubmission(id: number) {
 /* ---------- Settings ---------- */
 export async function saveSettings(formData: FormData) {
   await requireAdmin();
+  const values = Object.fromEntries(SETTING_KEYS.map((k) => [k, String(formData.get(k) ?? "").trim().slice(0, 2000)]));
+  for (const [k, label] of SETTING_LINKS) {
+    if (values[k] && !safeLink(values[k])) back("/admin/settings", { error: LINK_ERROR(label) });
+  }
   for (const k of SETTING_KEYS) {
-    run("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", k, String(formData.get(k) ?? "").trim());
+    run("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", k, values[k]);
   }
   back("/admin/settings", { saved: "1" });
 }
@@ -267,10 +277,10 @@ export async function changePassword(formData: FormData) {
   const next = String(formData.get("next") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
   const row = get<{ password_hash: string }>("SELECT password_hash FROM users WHERE id = ?", user.id);
-  if (!row || !verifyPassword(current, row.password_hash)) back("/admin/account", { error: "Cari şifrə yanlışdır." });
+  if (!row || !(await verifyPassword(current, row.password_hash))) back("/admin/account", { error: "Cari şifrə yanlışdır." });
   if (next.length < 10) back("/admin/account", { error: "Yeni şifrə ən azı 10 simvol olmalıdır." });
   if (next !== confirm) back("/admin/account", { error: "Şifrələr uyğun gəlmir." });
-  run("UPDATE users SET password_hash = ? WHERE id = ?", hashPassword(next), user.id);
+  run("UPDATE users SET password_hash = ? WHERE id = ?", await hashPassword(next), user.id);
   await revokeUserSessions(user.id, true); // sign out every other device
   back("/admin/account", { saved: "1" });
 }
@@ -282,7 +292,7 @@ export async function addUser(formData: FormData) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) back("/admin/account", { error: "E-poçt yanlışdır." });
   if (password.length < 10) back("/admin/account", { error: "Şifrə ən azı 10 simvol olmalıdır." });
   if (get("SELECT id FROM users WHERE lower(email) = ?", email)) back("/admin/account", { error: "Bu istifadəçi artıq mövcuddur." });
-  run("INSERT INTO users (email, password_hash) VALUES (?, ?)", email, hashPassword(password));
+  run("INSERT INTO users (email, password_hash) VALUES (?, ?)", email, await hashPassword(password));
   back("/admin/account", { saved: "1" });
 }
 

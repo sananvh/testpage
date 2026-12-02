@@ -26,6 +26,15 @@ upload type checks, secrets in Git, Docker user/ports.
 |---|---|---|---|
 | 3.1 | Medium | Admin pages rendered their data into the body of the 307 redirect for visitors without a session (only the layout checked the session), and opening a submission/chat marked it read during the GET render | `src/middleware.ts` redirects `/admin/*` (except `/admin/login*`) without a well-formed `cp_admin` cookie before anything renders; every panel page calls `requireAdmin()` first (also stops pending-2FA sessions); "read" is set by a server action from `MarkRead` after the page loads |
 | 3.2 | Medium | Rate limits and login lockouts lived in memory: lost on restart and wiped by a flood of 50,000 unique keys | Counters stored in SQLite (`rate_hits`, pruned after 24 h); survive restarts and floods; same API in `src/lib/security.ts` |
+| 3.7 | Low | Partner/client/social/map links were rendered without a scheme check (`javascript:` / `data:` possible from the admin) | One check, `safeLink()` in `src/lib/url.ts` (absolute http/https only; own products https only), applied when saving in the admin (clear error message) and again when rendering |
+| 3.8 | Low | Password hashing used `scryptSync`, blocking the event loop during logins | Async `crypto.scrypt` for login, password change and new users; the sync variant is used only once at startup to create the first admin |
+| 3.9 | Low | `/search?q=a&q=b` returned 500 (repeated parameter arrives as an array) | Every page reads query parameters through `firstParam()` (`src/lib/params.ts`); `search()` rejects non-strings; `src/app/[locale]/error.tsx` shows a friendly page instead of a bare 500 |
+
+Regression tests for these findings (black-box, any deployment):
+
+```bash
+BASE_URL=https://cyberpoint.az npm run test:security
+```
 
 ## Two-factor login (admin panel)
 

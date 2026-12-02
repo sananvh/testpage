@@ -2,10 +2,15 @@ import ConfirmButton from "@/components/admin/ConfirmButton";
 import { requireAdmin, takeSessionData } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { addUser, changePassword, regenerateBackupCodes, removeUser, resetTwoFactor } from "../../actions";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; codes?: string; backup?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const me = await requireAdmin();
-  const { saved, error, codes, backup } = await searchParams;
+  const sp = await searchParams;
+  const saved = firstParam(sp.saved);
+  const error = firstParam(sp.error);
+  const codes = firstParam(sp.codes);
+  const backup = firstParam(sp.backup);
   const users = all<{ id: number; email: string; created_at: string; totp_enabled: number; backup_codes: string }>("SELECT id, email, created_at, totp_enabled, backup_codes FROM users ORDER BY id");
   const left = (u: { backup_codes: string }) => {
     try {

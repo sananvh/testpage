@@ -17,6 +17,7 @@ function Input({ f, name, value }: { f: Field; name: string; value: string }) {
       </select>
     );
   if (f.type === "number") return <input type="number" name={name} defaultValue={value} />;
+  if (f.type === "url") return <input type="url" name={name} defaultValue={value} required={f.required} placeholder="https://" inputMode="url" />;
   if (f.type === "date") return <input type="date" name={name} defaultValue={value} required={f.required} />;
   return <input type="text" name={name} defaultValue={value} />;
 }

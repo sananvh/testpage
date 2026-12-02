@@ -1,6 +1,7 @@
 import "server-only";
 import type { Locale } from "@/i18n/config";
 import { all, get, type Row } from "./db";
+import { safeLink } from "./url";
 
 export function pick(row: Row, field: string, locale: Locale): string {
   const v = row[`${field}_${locale}`];
@@ -50,7 +51,7 @@ export const productGroups: ProductGroup[] = ["appsec", "endpoint", "network", "
 export type Partner = { id: number; name: string; logo: string; logoDark: string; url: string; tags: string[] };
 export const getPartners = (): Partner[] =>
   all("SELECT * FROM partners WHERE published = 1 ORDER BY sort, id").map((r) => ({
-    id: Number(r.id), name: String(r.name), logo: String(r.logo), logoDark: String(r.logo_dark || r.logo), url: String(r.url),
+    id: Number(r.id), name: String(r.name), logo: String(r.logo), logoDark: String(r.logo_dark || r.logo), url: safeLink(r.url),
     tags: String(r.tags).split(",").map((t) => t.trim()).filter(Boolean),
   }));
 
@@ -58,7 +59,7 @@ export type Client = { id: number; name: string; logo: string; logoDark: string;
 export const clientSectors = ["government", "finance", "telecom", "health", "industry", "technology", "nonprofit", "other"] as const;
 export const getClients = (): Client[] =>
   all("SELECT * FROM clients WHERE published = 1 ORDER BY sort, id").map((r) => ({
-    id: Number(r.id), name: String(r.name), logo: String(r.logo), logoDark: String(r.logo_dark || r.logo), url: String(r.url), sector: String(r.sector),
+    id: Number(r.id), name: String(r.name), logo: String(r.logo), logoDark: String(r.logo_dark || r.logo), url: safeLink(r.url), sector: String(r.sector),
   }));
 
 export type Certificate = { id: number; name: string; logo: string; logoDark: string; kind: "company" | "team"; issuer: string };
@@ -93,7 +94,7 @@ export type OwnProduct = {
   id: number; name: string; url: string; logo: string; logoDark: string; tagline: string; description: string;
   features: string[]; appIos: string; appAndroid: string; isNew: boolean;
 };
-const safeUrl = (u: unknown) => (typeof u === "string" && /^https:\/\/[^\s"'<>]+$/i.test(u.trim()) ? u.trim() : "");
+const safeUrl = (u: unknown) => safeLink(u, { httpsOnly: true });
 export function getOwnProducts(l: Locale): OwnProduct[] {
   return all("SELECT * FROM own_products WHERE published = 1 ORDER BY sort, id").map((r) => ({
     id: Number(r.id), name: String(r.name), url: safeUrl(r.url), logo: String(r.logo), logoDark: String(r.logo_dark || r.logo),
@@ -136,10 +137,10 @@ export function getSettings(l: Locale): Settings {
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   return {
     phone: m.phone ?? "", email: m.email ?? "", hours: m.hours ?? "",
-    address: m[`address_${l}`] || m.address_az || "", mapUrl: m.map_url ?? "",
+    address: m[`address_${l}`] || m.address_az || "", mapUrl: safeLink(m.map_url),
     socials: [
-      { name: "LinkedIn", href: m.linkedin }, { name: "Facebook", href: m.facebook },
-      { name: "Instagram", href: m.instagram }, { name: "X", href: m.x },
+      { name: "LinkedIn", href: safeLink(m.linkedin) }, { name: "Facebook", href: safeLink(m.facebook) },
+      { name: "Instagram", href: safeLink(m.instagram) }, { name: "X", href: safeLink(m.x) },
     ].filter((s): s is { name: string; href: string } => Boolean(s.href)),
   };
 }
@@ -147,6 +148,7 @@ export function getSettings(l: Locale): Settings {
 /* ---------- Search ---------- */
 export type SearchHit = { kind: "service" | "product" | "news" | "partner" | "faq"; title: string; text: string; href: string };
 export function search(q: string, l: Locale): SearchHit[] {
+  if (typeof q !== "string") return []; // defensive: callers pass firstParam(), never an array
   const term = q.trim().toLocaleLowerCase(l === "az" ? "az" : l);
   if (term.length < 2) return [];
   const has = (...s: string[]) => s.some((x) => x.toLocaleLowerCase(l === "az" ? "az" : l).includes(term));

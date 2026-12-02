@@ -6,13 +6,16 @@ import { all, type Row } from "@/lib/db";
 import { resources } from "@/lib/admin/resources";
 import { deleteResource, togglePublished } from "../../actions";
 import { requireAdmin } from "@/lib/auth";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-type P = { params: Promise<{ resource: string }>; searchParams: Promise<{ deleted?: string; q?: string }> };
+type P = { params: Promise<{ resource: string }>; searchParams: Promise<SearchParams> };
 
 export default async function ListPage({ params, searchParams }: P) {
   await requireAdmin();
   const { resource } = await params;
-  const { deleted, q = "" } = await searchParams;
+  const sp = await searchParams;
+  const deleted = firstParam(sp.deleted);
+  const q = firstParam(sp.q);
   const r = resources[resource];
   if (!r) notFound();
   const rows = all<Row>(`SELECT * FROM ${r.table} ORDER BY ${r.order}`).filter((row) =>

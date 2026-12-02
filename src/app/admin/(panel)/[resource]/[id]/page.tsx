@@ -6,8 +6,9 @@ import { resources } from "@/lib/admin/resources";
 import ResourceForm from "@/components/admin/ResourceForm";
 import { deleteResource, saveResource } from "../../../actions";
 import { requireAdmin } from "@/lib/auth";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-type P = { params: Promise<{ resource: string; id: string }>; searchParams: Promise<{ error?: string; saved?: string }> };
+type P = { params: Promise<{ resource: string; id: string }>; searchParams: Promise<SearchParams> };
 
 const publicPath: Record<string, (row: Row) => string> = {
   news: (r) => `/az/news/${r.slug}`,
@@ -24,7 +25,9 @@ const publicPath: Record<string, (row: Row) => string> = {
 export default async function EditPage({ params, searchParams }: P) {
   await requireAdmin();
   const { resource, id } = await params;
-  const { error, saved } = await searchParams;
+  const sp = await searchParams;
+  const error = firstParam(sp.error);
+  const saved = firstParam(sp.saved);
   const r = resources[resource];
   if (!r) notFound();
   const row = get<Row>(`SELECT * FROM ${r.table} WHERE id = ?`, Number(id));

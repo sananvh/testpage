@@ -1,9 +1,11 @@
 // Admin content model. Each resource maps to one SQLite table.
 // "localized" fields expand to <name>_az, <name>_en, <name>_ru columns.
 
-export type FieldType = "text" | "textarea" | "number" | "checkbox" | "select" | "image" | "date" | "tags";
+export type FieldType = "text" | "textarea" | "number" | "checkbox" | "select" | "image" | "date" | "tags" | "url";
 
 export type Field = {
+  /** type "url": only https:// links (otherwise http:// or https://). */
+  httpsOnly?: boolean;
   name: string;
   label: string;
   type: FieldType;
@@ -90,7 +92,7 @@ export const resources: Record<string, Resource> = {
       { name: "name", label: "Ad", type: "text", required: true },
       { name: "logo", label: "Loqo (işıqlı fon üçün)", type: "image", help: "Şəffaf PNG tövsiyə olunur." },
       { name: "logo_dark", label: "Loqo (qaranlıq fon üçün)", type: "image", help: "İstəyə bağlı. Boş qalsa, əsas loqo istifadə olunur." },
-      { name: "url", label: "Sayt", type: "text" },
+      { name: "url", label: "Sayt", type: "url", help: "İstəyə bağlı. Tam ünvan: https://…" },
       { name: "tags", label: "Məhsul teqləri", type: "tags", help: "Vergüllə: siem,soar. Məhsul səhifəsində “tərəfdaş vendorlar” bölməsini müəyyən edir." },
       { name: "sort", label: "Sıra", type: "number" },
       { name: "published", label: "Saytda göstər", type: "checkbox" },
@@ -103,7 +105,7 @@ export const resources: Record<string, Resource> = {
       { name: "name", label: "Ad", type: "text", required: true },
       { name: "logo", label: "Loqo (işıqlı fon üçün)", type: "image" },
       { name: "logo_dark", label: "Loqo (qaranlıq fon üçün)", type: "image" },
-      { name: "url", label: "Sayt", type: "text" },
+      { name: "url", label: "Sayt", type: "url", help: "İstəyə bağlı. Tam ünvan: https://…" },
       {
         name: "sector", label: "Sahə", type: "select",
         options: [
@@ -121,14 +123,14 @@ export const resources: Record<string, Resource> = {
     listColumns: [{ name: "logo", label: "", type: "image" }, { name: "name", label: "Ad" }, { name: "url", label: "Sayt" }, { name: "is_new", label: "Yeni", type: "bool" }, { name: "published", label: "Dərc", type: "bool" }],
     fields: [
       { name: "name", label: "Məhsulun adı", type: "text", required: true, help: "Məs: MEDIA RADAR" },
-      { name: "url", label: "Məhsulun saytı", type: "text", required: true, help: "Tam ünvan, https:// ilə. Kart bu sayta yönləndirir (yeni pəncərədə)." },
+      { name: "url", label: "Məhsulun saytı", type: "url", httpsOnly: true, required: true, help: "Tam ünvan, https:// ilə. Kart bu sayta yönləndirir (yeni pəncərədə)." },
       { name: "tagline", label: "Qısa şüar", type: "text", localized: true, help: "Məs: Canlı media monitorinqi" },
       { name: "description", label: "Təsvir", type: "textarea", localized: true, rows: 4 },
       { name: "features", label: "Əsas imkanlar", type: "textarea", localized: true, rows: 6, help: "Hər sətir bir imkan (kartda siyahı kimi göstərilir)." },
       { name: "logo", label: "Logo (işıqlı fon üçün)", type: "image", help: "SVG yükləmək üçün: Logo və paylaşım şəkli bölməsindəki qaydalar. PNG/WEBP də olar." },
       { name: "logo_dark", label: "Logo (tünd fon üçün)", type: "image" },
-      { name: "app_ios", label: "App Store linki (istəyə bağlı)", type: "text" },
-      { name: "app_android", label: "Google Play linki (istəyə bağlı)", type: "text" },
+      { name: "app_ios", label: "App Store linki (istəyə bağlı)", type: "url", httpsOnly: true },
+      { name: "app_android", label: "Google Play linki (istəyə bağlı)", type: "url", httpsOnly: true },
       { name: "is_new", label: "“Yeni” nişanı göstər", type: "checkbox" },
       { name: "sort", label: "Sıra", type: "number", help: "Kiçik rəqəm əvvəldə göstərilir." },
       { name: "published", label: "Saytda göstər", type: "checkbox" },

@@ -4,13 +4,15 @@ import { resources } from "@/lib/admin/resources";
 import ResourceForm from "@/components/admin/ResourceForm";
 import { saveResource } from "../../../actions";
 import { requireAdmin } from "@/lib/auth";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-type P = { params: Promise<{ resource: string }>; searchParams: Promise<{ error?: string }> };
+type P = { params: Promise<{ resource: string }>; searchParams: Promise<SearchParams> };
 
 export default async function NewPage({ params, searchParams }: P) {
   await requireAdmin();
   const { resource } = await params;
-  const { error } = await searchParams;
+  const sp = await searchParams;
+  const error = firstParam(sp.error);
   const r = resources[resource];
   if (!r) notFound();
   return (

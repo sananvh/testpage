@@ -3,11 +3,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPending } from "@/lib/auth";
 import { verifyTwoFactor } from "../../actions";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function VerifyPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const pending = await getPending(["2fa"]);
   if (!pending) redirect("/admin/login");
-  const { error } = await searchParams;
+  const sp = await searchParams;
+  const error = firstParam(sp.error);
   return (
     <main className="login">
       <form action={verifyTwoFactor} className="card login-card">

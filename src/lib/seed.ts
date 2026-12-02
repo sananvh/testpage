@@ -9,7 +9,7 @@ import { cves, cveImpacts } from "@/content/research";
 import { mediaRadarNews, mediaRadarProduct } from "./seed-mediaradar";
 import { FAQ_SEED_VERSION, FAQ_V2_FROM, seedFaq } from "./seed-faq";
 import { seedServices } from "./seed-services";
-import { hashPassword } from "./password";
+import { hashPasswordSync } from "./password";
 
 // Technology domains each vendor is associated with (product slugs). Editable in admin.
 const partnerTags: Record<string, string> = {
@@ -151,7 +151,7 @@ export function seedIfEmpty(db: DatabaseSync) {
       fs.writeFileSync(path.join(dir, "initial-admin.txt"), `email: ${email}\npassword: ${password}\n\nChange it after first login and delete this file.\n`, { mode: 0o600 });
       console.warn(`[cyberpoint] Created admin ${email}. Password written to ${dir}/initial-admin.txt`);
     }
-    db.prepare("INSERT INTO users (email, password_hash) VALUES (?, ?)").run(email, hashPassword(password));
+    db.prepare("INSERT INTO users (email, password_hash) VALUES (?, ?)").run(email, hashPasswordSync(password));
 
     db.exec("COMMIT");
   } catch (e) {
@@ -197,7 +197,7 @@ export function ensureEnvAdmin(db: DatabaseSync) {
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password || password.length < 10) return;
   if (db.prepare("SELECT 1 FROM users WHERE lower(email) = ?").get(email)) return;
-  db.prepare("INSERT INTO users (email, password_hash) VALUES (?, ?)").run(email, hashPassword(password));
+  db.prepare("INSERT INTO users (email, password_hash) VALUES (?, ?)").run(email, hashPasswordSync(password));
   console.warn(`[cyberpoint] Created admin ${email} from ADMIN_EMAIL`);
 }
 

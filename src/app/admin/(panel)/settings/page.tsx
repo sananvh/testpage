@@ -1,6 +1,7 @@
 import { all } from "@/lib/db";
 import { saveSettings } from "../../actions";
 import { requireAdmin } from "@/lib/auth";
+import { firstParam, type SearchParams } from "@/lib/params";
 
 const fields: { key: string; label: string; help?: string }[] = [
   { key: "phone", label: "Telefon" },
@@ -16,9 +17,11 @@ const fields: { key: string; label: string; help?: string }[] = [
   { key: "x", label: "X (Twitter)" },
 ];
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireAdmin();
-  const { saved } = await searchParams;
+  const sp = await searchParams;
+  const saved = firstParam(sp.saved);
+  const error = firstParam(sp.error);
   const m = Object.fromEntries(all<{ key: string; value: string }>("SELECT key, value FROM settings").map((r) => [r.key, r.value]));
   return (
     <>
@@ -29,6 +32,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </div>
       </div>
       {saved && <p className="alert alert-ok">Yadda saxlanıldı.</p>}
+      {error && <p className="alert alert-error">{error}</p>}
       <form action={saveSettings} className="form card">
         <div className="grid2">
           {fields.map((f) => (

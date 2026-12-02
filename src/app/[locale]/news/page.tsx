@@ -11,9 +11,10 @@ import { Link } from "@/components/motion/ViewTransitions";
 import { Reveal, RevealMedia } from "@/components/motion/Reveal";
 import Icon from "@/components/Icon";
 import s from "../pages.module.css";
+import { firstParam, type SearchParams } from "@/lib/params";
 
 const PER_PAGE = 9;
-type P = { params: Promise<{ locale: string }>; searchParams: Promise<{ page?: string }> };
+type P = { params: Promise<{ locale: string }>; searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ params }: P) {
   const { locale } = await params;
@@ -26,7 +27,7 @@ export default async function NewsPage({ params, searchParams }: P) {
   const { locale, t } = await resolve(params);
   const total = countNews();
   const pages = Math.max(1, Math.ceil((total - 1) / PER_PAGE));
-  const page = Math.min(pages, Math.max(1, Number((await searchParams).page) || 1));
+  const page = Math.min(pages, Math.max(1, Number(firstParam((await searchParams).page, 6)) || 1));
   const [featured] = getNews(locale, 1);
   const list = getNews(locale, PER_PAGE, 1 + (page - 1) * PER_PAGE);
 

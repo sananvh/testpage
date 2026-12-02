@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { all } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-type P = { searchParams: Promise<{ deleted?: string; type?: string }> };
+type P = { searchParams: Promise<SearchParams> };
 
 export default async function SubmissionsPage({ searchParams }: P) {
   await requireAdmin();
-  const { deleted, type } = await searchParams;
+  const sp = await searchParams;
+  const deleted = firstParam(sp.deleted);
+  const type = firstParam(sp.type);
   const rows = all<{ id: number; type: string; name: string; email: string; company: string; topic: string; created_at: string; is_read: number; emailed: number; attachment: string }>(
     `SELECT id, type, name, email, company, topic, created_at, is_read, emailed, attachment FROM submissions ${type ? "WHERE type = ?" : ""} ORDER BY id DESC LIMIT 500`,
     ...(type ? [type] : []),

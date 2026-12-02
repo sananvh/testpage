@@ -2,10 +2,13 @@
 import { BRAND_ASSETS, brandUpload, setting } from "@/lib/site";
 import { saveBrand } from "../../actions";
 import { requireAdmin } from "@/lib/auth";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-export default async function BrandAdmin({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function BrandAdmin({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireAdmin();
-  const { saved, error } = await searchParams;
+  const sp = await searchParams;
+  const saved = firstParam(sp.saved);
+  const error = firstParam(sp.error);
   const rev = setting("brand_rev") || "0";
   return (
     <>

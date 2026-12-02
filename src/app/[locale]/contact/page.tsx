@@ -9,8 +9,9 @@ import Icon from "@/components/Icon";
 import LeadForm from "@/components/forms/LeadForm";
 import { Reveal } from "@/components/motion/Reveal";
 import s from "../pages.module.css";
+import { firstParam, type SearchParams } from "@/lib/params";
 
-type P = { params: Promise<{ locale: string }>; searchParams: Promise<{ topic?: string }> };
+type P = { params: Promise<{ locale: string }>; searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ params }: P) {
   const { locale } = await params;
@@ -21,7 +22,8 @@ export async function generateMetadata({ params }: P) {
 
 export default async function ContactPage({ params, searchParams }: P) {
   const { locale, t } = await resolve(params);
-  const { topic = "" } = await searchParams;
+  const sp = await searchParams;
+  const topic = firstParam(sp.topic);
   const st = getSettings(locale);
   const services = getServices(locale);
   const initial = topic === "academy" || services.some((x) => x.slug === topic) ? topic : "";
