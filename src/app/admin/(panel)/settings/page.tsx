@@ -1,5 +1,6 @@
 import { all } from "@/lib/db";
 import { saveSettings } from "../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 const fields: { key: string; label: string; help?: string }[] = [
   { key: "phone", label: "Telefon" },
@@ -16,6 +17,7 @@ const fields: { key: string; label: string; help?: string }[] = [
 ];
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  await requireAdmin();
   const { saved } = await searchParams;
   const m = Object.fromEntries(all<{ key: string; value: string }>("SELECT key, value FROM settings").map((r) => [r.key, r.value]));
   return (

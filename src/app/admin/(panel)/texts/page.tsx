@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { all } from "@/lib/db";
 import { TEXT_GROUPS } from "@/lib/admin/texts-schema";
+import { requireAdmin } from "@/lib/auth";
 
-export default function TextsIndex() {
+export default async function TextsIndex() {
+  await requireAdmin();
   const rows = all<{ path: string }>("SELECT DISTINCT path FROM texts");
   const count = (roots: string[]) => rows.filter((r) => roots.some((x) => r.path === x || r.path.startsWith(`${x}.`))).length;
   return (

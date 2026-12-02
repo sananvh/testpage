@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ConfirmButton from "@/components/admin/ConfirmButton";
-import { get, run } from "@/lib/db";
-import { deleteChat } from "../../../actions";
+import { get } from "@/lib/db";
+import MarkRead from "@/components/admin/MarkRead";
+import { deleteChat, markChatRead } from "../../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 type Row = { id: number; session_id: string; locale: string; transcript: string; turns: number; mode: string; consultation: number; is_read: number; created_at: string; updated_at: string };
 
 export default async function ChatPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const id = Number((await params).id);
   const r = get<Row>("SELECT * FROM assistant_chats WHERE id = ?", id);
   if (!r) notFound();
-  if (!r.is_read) run("UPDATE assistant_chats SET is_read = 1 WHERE id = ?", id);
   const turns = JSON.parse(r.transcript) as { role: "user" | "assistant"; text: string }[];
   return (
     <>
+      {!r.is_read && <MarkRead action={markChatRead} id={id} />}
       <div className="head">
         <div>
           <Link href="/admin/chats" className="crumb">← AI söhbətlər</Link>

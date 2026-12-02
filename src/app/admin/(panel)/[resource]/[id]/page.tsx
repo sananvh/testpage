@@ -5,6 +5,7 @@ import { get, type Row } from "@/lib/db";
 import { resources } from "@/lib/admin/resources";
 import ResourceForm from "@/components/admin/ResourceForm";
 import { deleteResource, saveResource } from "../../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 type P = { params: Promise<{ resource: string; id: string }>; searchParams: Promise<{ error?: string; saved?: string }> };
 
@@ -21,6 +22,7 @@ const publicPath: Record<string, (row: Row) => string> = {
 };
 
 export default async function EditPage({ params, searchParams }: P) {
+  await requireAdmin();
   const { resource, id } = await params;
   const { error, saved } = await searchParams;
   const r = resources[resource];

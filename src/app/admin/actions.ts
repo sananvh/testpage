@@ -233,6 +233,13 @@ export async function markSubmission(id: number, read: boolean) {
   redirect(read ? `/admin/submissions/${id}` : "/admin/submissions");
 }
 
+/** Called by <MarkRead> after an unread submission is opened (a page render itself never writes). */
+export async function markSubmissionRead(id: number) {
+  await requireAdmin();
+  if (!Number.isSafeInteger(id) || id < 1) return;
+  run("UPDATE submissions SET is_read = 1 WHERE id = ? AND is_read = 0", id);
+}
+
 export async function deleteSubmission(id: number) {
   await requireAdmin();
   const row = get<{ attachment: string }>("SELECT attachment FROM submissions WHERE id = ?", id);
@@ -288,6 +295,13 @@ export async function removeUser(id: number) {
 }
 
 /* ---------- AI chats ---------- */
+/** Called by <MarkRead> after an unread AI chat is opened. */
+export async function markChatRead(id: number) {
+  await requireAdmin();
+  if (!Number.isSafeInteger(id) || id < 1) return;
+  run("UPDATE assistant_chats SET is_read = 1 WHERE id = ? AND is_read = 0", id);
+}
+
 export async function deleteChat(id: number) {
   await requireAdmin();
   run("DELETE FROM assistant_chats WHERE id = ?", id);

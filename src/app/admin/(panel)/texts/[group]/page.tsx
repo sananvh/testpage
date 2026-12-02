@@ -4,8 +4,10 @@ import { TEXT_GROUPS, fieldData, groupSections } from "@/lib/admin/texts-schema"
 import TextsEditor from "@/components/admin/TextsEditor";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { resetTexts, saveTexts } from "../../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function TextsGroup({ params, searchParams }: { params: Promise<{ group: string }>; searchParams: Promise<{ saved?: string; reset?: string }> }) {
+  await requireAdmin();
   const { group } = await params;
   const { saved, reset } = await searchParams;
   const g = TEXT_GROUPS.find((x) => x.key === group);

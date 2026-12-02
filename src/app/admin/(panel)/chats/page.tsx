@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { all, get } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
 
 type Row = { id: number; session_id: string; locale: string; transcript: string; turns: number; mode: string; consultation: number; is_read: number; updated_at: string };
 
 export default async function ChatsPage({ searchParams }: { searchParams: Promise<{ session?: string; deleted?: string }> }) {
+  await requireAdmin();
   const { session, deleted } = await searchParams;
   if (session) {
     const hit = get<{ id: number }>("SELECT id FROM assistant_chats WHERE session_id = ?", session);

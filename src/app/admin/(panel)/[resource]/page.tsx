@@ -5,10 +5,12 @@ import { notFound } from "next/navigation";
 import { all, type Row } from "@/lib/db";
 import { resources } from "@/lib/admin/resources";
 import { deleteResource, togglePublished } from "../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 type P = { params: Promise<{ resource: string }>; searchParams: Promise<{ deleted?: string; q?: string }> };
 
 export default async function ListPage({ params, searchParams }: P) {
+  await requireAdmin();
   const { resource } = await params;
   const { deleted, q = "" } = await searchParams;
   const r = resources[resource];

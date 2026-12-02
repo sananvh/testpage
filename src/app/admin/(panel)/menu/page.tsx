@@ -3,8 +3,10 @@ import { MENU_PAGES } from "@/lib/menu";
 import { getMenu } from "@/lib/site";
 import MenuEditor from "@/components/admin/MenuEditor";
 import { saveMenu } from "../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function MenuAdmin({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+  await requireAdmin();
   const { saved, error } = await searchParams;
   const t = getDictionary("az").nav;
   const pages = MENU_PAGES.map((p) => ({ key: p.key, label: t[p.nav], path: p.path }));

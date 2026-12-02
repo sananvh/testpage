@@ -1,10 +1,12 @@
 import { Fragment } from "react";
 import { getPrivacy, setting } from "@/lib/site";
 import { savePrivacy } from "../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 const LOCALES = ["az", "en", "ru"] as const;
 
 export default async function PrivacyAdmin({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  await requireAdmin();
   const { saved } = await searchParams;
   return (
     <>

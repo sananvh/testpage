@@ -1,8 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 import { BRAND_ASSETS, brandUpload, setting } from "@/lib/site";
 import { saveBrand } from "../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function BrandAdmin({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+  await requireAdmin();
   const { saved, error } = await searchParams;
   const rev = setting("brand_rev") || "0";
   return (

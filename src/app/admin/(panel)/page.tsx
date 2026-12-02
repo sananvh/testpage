@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { all, get } from "@/lib/db";
 import { resources } from "@/lib/admin/resources";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function Dashboard() {
+  await requireAdmin();
   const count = (table: string) => get<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`)?.n ?? 0;
   const unread = get<{ n: number }>("SELECT COUNT(*) AS n FROM submissions WHERE is_read = 0")?.n ?? 0;
   const recent = all<{ id: number; type: string; name: string; email: string; created_at: string; is_read: number; emailed: number }>(

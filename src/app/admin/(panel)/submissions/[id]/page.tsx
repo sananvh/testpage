@@ -1,18 +1,21 @@
 import Link from "next/link";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { notFound } from "next/navigation";
-import { get, run } from "@/lib/db";
-import { deleteSubmission, markSubmission } from "../../../actions";
+import { get } from "@/lib/db";
+import MarkRead from "@/components/admin/MarkRead";
+import { deleteSubmission, markSubmission, markSubmissionRead } from "../../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 type S = { id: number; type: string; name: string; email: string; phone: string; company: string; topic: string; message: string; attachment: string; locale: string; emailed: number; is_read: number; created_at: string };
 
 export default async function SubmissionPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const id = Number((await params).id);
   const s = get<S>("SELECT * FROM submissions WHERE id = ?", id);
   if (!s) notFound();
-  if (!s.is_read) run("UPDATE submissions SET is_read = 1 WHERE id = ?", id);
   return (
     <>
+      {!s.is_read && <MarkRead action={markSubmissionRead} id={id} />}
       <div className="head">
         <div>
           <Link href="/admin/submissions" className="crumb">← Müraciətlər</Link>

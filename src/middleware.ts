@@ -38,9 +38,21 @@ function withCsp(request: NextRequest, extra?: (h: Headers) => void) {
   return res;
 }
 
+/** Session token shape set by src/lib/auth.ts: 32 random bytes, base64url (43 characters). */
+const ADMIN_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) return withCsp(request);
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    // Gate before anything renders: without a well-formed session cookie no admin page (and none of
+    // its data) is produced. The pages still check the session itself (requireAdmin): a cookie in a
+    // pending 2FA stage has the right shape but no access.
+    const isLogin = pathname === "/admin/login" || pathname.startsWith("/admin/login/");
+    if (!isLogin && !ADMIN_TOKEN.test(request.cookies.get("cp_admin")?.value ?? "")) {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
+    return withCsp(request);
+  }
 
   const hasLocale = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
   if (hasLocale) return withCsp(request, (h) => h.set("x-pathname", pathname));

@@ -2,6 +2,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { getAt } from "@/lib/texts";
 import { SEO_PAGES, getSeoAll } from "@/lib/site";
 import { saveSeo } from "../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 const LOCALES = ["az", "en", "ru"] as const;
 
@@ -13,6 +14,7 @@ function defaults(root: string, l: (typeof LOCALES)[number]) {
 }
 
 export default async function SeoAdmin({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  await requireAdmin();
   const { saved } = await searchParams;
   const seo = getSeoAll();
   return (
