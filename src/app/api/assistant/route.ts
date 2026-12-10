@@ -11,7 +11,7 @@ import crypto from "node:crypto";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MODEL = process.env.ASSISTANT_MODEL ?? "claude-opus-5-5";
+const MODEL = process.env.ASSISTANT_MODEL ?? "claude-sonnet-5-5";
 const MAX_TURNS = 16; // conversation turns sent to the model
 const MAX_USER_TURNS = 40; // per conversation (session)
 const MAX_BODY = 16 * 1024; // bytes; a request carries one message of up to 1500 characters

@@ -27,7 +27,7 @@ Home · About · Services (+9 detail pages) · Products (+12) · Partners · Cli
 - **Roles:** *owner* (manages admins, sees the security log; the `ADMIN_EMAIL` account) and *editor* (content only). User management needs a fresh authenticator code.
 
 **AI assistant** (bottom-right on every page)
-- Chat in AZ / EN / RU powered by Claude (`claude-opus-5-5`, low effort for fast replies; refusal fallbacks enabled), answering only from the site's own content (services, products, partners, clients, certificates, research, news, contacts — rebuilt from the database on each request, so admin edits are picked up immediately)
+- Chat in AZ / EN / RU powered by Claude (`claude-sonnet-5-5`, low effort for fast replies; refusal fallbacks enabled), answering only from the site's own content (services, products, partners, clients, certificates, research, news, contacts — rebuilt from the database on each request, so admin edits are picked up immediately)
 - Opens the right page while answering (uses the page transitions), switches light/dark mode and language, and can take a consultation request in chat (saved to the inbox and emailed like the contact form, only after the visitor confirms)
 - Voice mode: browser speech recognition + read-aloud with a hands-free loop (Chrome, Edge, Safari; Firefox gets text only). Azerbaijani read-aloud uses a Turkish voice when the device has no Azerbaijani one
 - Conversations are listed in the admin under “AI söhbətlər”
@@ -71,7 +71,7 @@ docker compose up -d --build
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Mail server for form emails |
 | `MAIL_FROM`, `MAIL_TO` | Sender and recipient (default `info@cyberpoint.az`) |
 | `ANTHROPIC_API_KEY` | Enables full AI answers in the assistant (basic mode without it) |
-| `ASSISTANT_MODEL` | Optional model override (default `claude-opus-5-5`) |
+| `ASSISTANT_MODEL` | Optional model override (default `claude-sonnet-5-5`; `claude-opus-5-5` for the most capable, at a higher price) |
 | `DATA_DIR` | Data folder (default `./data`, Docker `/app/data`) |
 | `NOINDEX` | `1` on test/staging copies: robots.txt blocks all crawlers, pages get `noindex` |
 
