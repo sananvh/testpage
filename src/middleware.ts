@@ -57,10 +57,10 @@ export function middleware(request: NextRequest) {
   const hasLocale = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
   if (hasLocale) return withCsp(request, (h) => h.set("x-pathname", pathname));
 
-  const preferred = request.headers.get("accept-language")?.toLowerCase() ?? "";
-  const match = locales.find((l) => preferred.startsWith(l)) ?? defaultLocale;
+  // No language in the address: always Azerbaijani (the browser language is not used);
+  // visitors switch to EN/RU with the language switcher.
   const url = request.nextUrl.clone();
-  url.pathname = `/${match}${pathname === "/" ? "" : pathname}`;
+  url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(url);
 }
 
