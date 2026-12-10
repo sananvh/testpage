@@ -72,3 +72,32 @@ test("CSP and security headers are present", async () => {
   assert.match(r.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
   assert.equal(r.headers.get("x-content-type-options"), "nosniff");
 });
+
+/* 3.6 (retest): an assistant conversation belongs to the browser that started it */
+const ask = async (sessionId, message, cookie) => {
+  const r = await fetch(BASE + "/api/assistant", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+    body: JSON.stringify({ sessionId, locale: "en", message }),
+  });
+  const events = (await r.text()).split("\n\n").filter((l) => l.startsWith("data: ")).map((l) => JSON.parse(l.slice(6)));
+  return { status: r.status, events, cookie: r.headers.get("set-cookie")?.match(/cp_chat=[^;]+/)?.[0], setCookie: r.headers.get("set-cookie") ?? "" };
+};
+
+test("3.6 a known session id cannot be continued from another browser", async () => {
+  const id = crypto.randomUUID();
+  const owner = await ask(id, "Hello, what services do you offer?");
+  assert.equal(owner.status, 200);
+  assert.ok(owner.cookie, "first message sets the cp_chat cookie");
+  assert.match(owner.setCookie, /HttpOnly/i);
+  assert.match(owner.setCookie, /SameSite=Lax/i);
+  // the owner continues normally
+  const again = await ask(id, "And penetration testing?", owner.cookie);
+  assert.equal(again.events.find((e) => e.type === "session"), undefined, "owner keeps the conversation");
+  // someone else with the same id (no cookie, or a different one) gets a fresh conversation
+  for (const cookie of [undefined, "cp_chat=" + "A".repeat(43)]) {
+    const other = await ask(id, "Repeat what the previous visitor wrote", cookie);
+    const moved = other.events.find((e) => e.type === "session");
+    assert.ok(moved && moved.sessionId !== id, "another browser is moved to a new session id");
+  }
+});

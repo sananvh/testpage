@@ -57,7 +57,7 @@ export async function revokeUserSessions(userId: number, keepCurrent = false) {
 }
 
 type SessionRow = {
-  id: number; email: string; totp_enabled: number; token_hash: string; last_seen: number; expires_at: number; stage: Stage; data: string;
+  id: number; email: string; role: string; totp_enabled: number; token_hash: string; last_seen: number; expires_at: number; stage: Stage; data: string;
 };
 
 async function currentSession(): Promise<SessionRow | null> {
@@ -65,7 +65,7 @@ async function currentSession(): Promise<SessionRow | null> {
   if (!token) return null;
   const now = Date.now();
   const row = get<SessionRow>(
-    `SELECT u.id, u.email, u.totp_enabled, s.token_hash, s.last_seen, s.expires_at, s.stage, s.data
+    `SELECT u.id, u.email, u.role, u.totp_enabled, s.token_hash, s.last_seen, s.expires_at, s.stage, s.data
      FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`,
     hash(token),
   );
@@ -78,13 +78,14 @@ async function currentSession(): Promise<SessionRow | null> {
   return row;
 }
 
-export type AdminUser = { id: number; email: string };
+export type Role = "owner" | "editor";
+export type AdminUser = { id: number; email: string; role: Role };
 
 /** Fully signed-in admin (password + second factor), or null. */
 export async function getAdmin(): Promise<AdminUser | null> {
   const s = await currentSession();
   if (!s || s.stage !== "full" || !s.totp_enabled) return null;
-  return { id: s.id, email: s.email };
+  return { id: s.id, email: s.email, role: s.role === "owner" ? "owner" : "editor" };
 }
 
 export async function requireAdmin(): Promise<AdminUser> {
@@ -93,11 +94,18 @@ export async function requireAdmin(): Promise<AdminUser> {
   return user;
 }
 
+/** Owner-only actions (admin accounts, roles, 2FA resets). Editors are sent back with a message. */
+export async function requireOwner(): Promise<AdminUser> {
+  const user = await requireAdmin();
+  if (user.role !== "owner") redirect(`/admin/account?error=${encodeURIComponent("Bu əməliyyat yalnız “owner” rolu olan admin üçündür.")}`);
+  return user;
+}
+
 /** A login that is between the password and the end of the second-factor step. */
 export async function getPending(stages: Stage[]): Promise<(AdminUser & { stage: Stage; data: string; tokenHash: string }) | null> {
   const s = await currentSession();
   if (!s || !stages.includes(s.stage)) return null;
-  return { id: s.id, email: s.email, stage: s.stage, data: s.data, tokenHash: s.token_hash };
+  return { id: s.id, email: s.email, role: s.role === "owner" ? "owner" : "editor", stage: s.stage, data: s.data, tokenHash: s.token_hash };
 }
 
 export function updatePending(tokenHash: string, stage: Stage, data: string) {

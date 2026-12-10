@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   // crawler and AI agent sees them, not only the bots on Next.js' built-in list.
   htmlLimitedBots: /.*/,
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // SVG sanitizer (DOMPurify on jsdom) runs only on the server; keep jsdom out of the bundle.
+  serverExternalPackages: ["jsdom", "dompurify"],
   // Old cyberpoint.az URLs → new pages (keeps existing links and rankings)
   async redirects() {
     return [

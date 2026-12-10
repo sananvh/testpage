@@ -155,6 +155,19 @@ CREATE TABLE IF NOT EXISTS users (
 -- Stored here so they survive restarts and cannot be flushed by a flood of unique keys.
 CREATE TABLE IF NOT EXISTS rate_hits (key TEXT NOT NULL, ts INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS rate_hits_key_ts ON rate_hits (key, ts);
+
+-- Admin account-security audit trail: who did what to which account, when, from where.
+CREATE TABLE IF NOT EXISTS admin_audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL DEFAULT (datetime('now')),
+  actor_id INTEGER,
+  actor_email TEXT NOT NULL DEFAULT '',
+  action TEXT NOT NULL,
+  target TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS admin_audit_ts ON admin_audit (id DESC);
 `;
 
 /** Adds columns introduced after a database was first created (idempotent). */
@@ -169,6 +182,10 @@ function migrate(db: DatabaseSync) {
     ["users", "totp_enabled", "INTEGER NOT NULL DEFAULT 0"],
     ["users", "totp_last_step", "INTEGER NOT NULL DEFAULT 0"],
     ["users", "backup_codes", "TEXT NOT NULL DEFAULT '[]'"],
+    // roles: owner (manages admin accounts) or editor (content only)
+    ["users", "role", "TEXT NOT NULL DEFAULT 'editor'"],
+    // AI assistant: SHA-256 of the owning browser's cp_chat cookie (src/lib/assistant/session.ts)
+    ["assistant_chats", "owner_hash", "TEXT NOT NULL DEFAULT ''"],
     ["sessions", "stage", "TEXT NOT NULL DEFAULT 'full'"],
     ["sessions", "data", "TEXT NOT NULL DEFAULT ''"],
   ];
@@ -204,6 +221,7 @@ export function db(): DatabaseSync {
     seed.seedMediaRadarOnce(g.__cpdb);
     seed.initRndNewsOnce(g.__cpdb);
     seed.ensureEnvAdmin(g.__cpdb);
+    seed.ensureOwner(g.__cpdb);
   }
   return g.__cpdb;
 }

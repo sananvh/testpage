@@ -30,7 +30,16 @@ upload type checks, secrets in Git, Docker user/ports.
 | 3.8 | Low | Password hashing used `scryptSync`, blocking the event loop during logins | Async `crypto.scrypt` for login, password change and new users; the sync variant is used only once at startup to create the first admin |
 | 3.9 | Low | `/search?q=a&q=b` returned 500 (repeated parameter arrives as an array) | Every page reads query parameters through `firstParam()` (`src/lib/params.ts`); `search()` rejects non-strings; `src/app/[locale]/error.tsx` shows a friendly page instead of a bare 500 |
 
-Regression tests for these findings (black-box, any deployment):
+**Retest (December 2026):** 3.1, 3.2, 3.3, 3.7, 3.8 and 3.9 confirmed fixed. Three findings were still
+open and are fixed as follows:
+
+| # | Severity | Retest finding | Fix |
+|---|---|---|---|
+| 3.4 | Low | The home-made SVG filter could be bypassed with a slash before the handler (`<svg/onload=…>`) | Uploaded SVGs are cleaned by DOMPurify (SVG profile, on the server via jsdom) and only the cleaned output is stored (`src/lib/svg.ts`). Before and after cleaning a pre-check rejects event handlers after any separator (space, `/`, quote), `javascript:`/`data:text` and active elements, also when entity-encoded; the result must parse as one `<svg>` document. Serving is unchanged (`/brand/live`, `default-src 'none'`, nosniff, embedded with `<img>`) |
+| 3.5 | Low | Every admin could manage every other admin (add, remove, reset 2FA) | Two roles: **owner** and **editor** (`users.role`). Only an owner can add/remove admins, change roles or reset another admin's 2FA (`requireOwner()`, checked in the server action, not only hidden in the UI), and each of those actions needs a fresh authenticator code (step-up; 5 wrong codes / 15 min). Nobody can act on their own account there, and the last owner cannot be demoted or removed. Security events (logins, failures, lockouts, 2FA, password and user changes) go to the `admin_audit` log, shown to owners under *Hesab və istifadəçilər* |
+| 3.6 | Info | An AI-assistant conversation was identified only by the session id sent by the browser, so anyone who learned an id could continue (and add to) that conversation | The first message sets an `httpOnly`, `SameSite=Lax` cookie `cp_chat` (path `/api/assistant`, 30 days); the conversation stores only its SHA-256 hash. A request whose cookie does not match (or a conversation from before the fix) is moved to a new session id instead of touching the old one. The admin e-mail link now carries a hash (`/admin/chats?ref=…`), not the session id |
+
+Regression tests for these findings (the SVG checks run in-process, the rest are black-box against any deployment):
 
 ```bash
 BASE_URL=https://cyberpoint.az npm run test:security
@@ -45,8 +54,11 @@ BASE_URL=https://cyberpoint.az npm run test:security
 - Protection: a code works only once (replay protection); 5 wrong codes cancel the login and the account
   cools down for 15 minutes; the password step alone gives no access to the panel or CV downloads; the
   session token is replaced when the login completes; sessions from before 2FA no longer open the panel.
-- Lost phone: log in with a backup code, or ask another admin to press **2FA sıfırla** next to your
-  account — you then set it up again at the next login (all your sessions are ended).
+- Lost phone: log in with a backup code, or ask an **owner** to reset your 2FA under *Hesab və
+  istifadəçilər → İstifadəçini idarə et* — you then set it up again at the next login (all your
+  sessions are ended).
+- Roles: the account in `ADMIN_EMAIL` is made **owner** automatically (if no owner exists yet, otherwise
+  the oldest account); all other admins start as **editor** (content only). Owners can promote others.
 - Emergency (every admin locked out), on the server:
 
 ```bash

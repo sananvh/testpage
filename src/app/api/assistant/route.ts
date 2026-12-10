@@ -5,6 +5,8 @@ import { get, run } from "@/lib/db";
 import { basicReply } from "@/lib/assistant/basic";
 import { buildKnowledge } from "@/lib/assistant/knowledge";
 import { runTool, systemPrompt, TOOLS, type AssistantAction } from "@/lib/assistant/tools";
+import { chatCookie, chatToken, ownerHash, sameOwner } from "@/lib/assistant/session";
+import crypto from "node:crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,6 +24,7 @@ type Event =
   | { type: "text"; delta: string }
   | { type: "action"; action: AssistantAction }
   | { type: "done"; mode: "ai" | "basic" }
+  | { type: "session"; sessionId: string }
   | { type: "error"; code: "rate_limited" | "bad_request" | "unavailable" };
 
 const REFUSAL = {
@@ -46,11 +49,20 @@ function sanitize(body: unknown): { sessionId: string; locale: Locale; message: 
   return { sessionId, locale, message: message.slice(0, 1500) };
 }
 
-function loadHistory(sessionId: string): ChatTurn[] {
-  const row = get<{ transcript: string }>("SELECT transcript FROM assistant_chats WHERE session_id = ?", sessionId);
-  if (!row) return [];
+/**
+ * History of a conversation owned by this browser. `owned: false` means the id belongs to someone
+ * else (or to a conversation from before ownership was recorded): the caller starts a new one.
+ */
+function loadHistory(sessionId: string, owner: string): { owned: boolean; turns: ChatTurn[] } {
+  const row = get<{ transcript: string; owner_hash: string }>("SELECT transcript, owner_hash FROM assistant_chats WHERE session_id = ?", sessionId);
+  if (!row) return { owned: true, turns: [] };
+  if (!sameOwner(row.owner_hash, owner)) return { owned: false, turns: [] };
+  return { owned: true, turns: parseTranscript(row.transcript) };
+}
+
+function parseTranscript(transcript: string): ChatTurn[] {
   try {
-    const t = JSON.parse(row.transcript);
+    const t = JSON.parse(transcript);
     return Array.isArray(t) ? t.filter((x) => (x?.role === "user" || x?.role === "assistant") && typeof x.text === "string") : [];
   } catch {
     return [];
@@ -76,18 +88,19 @@ function takeAiBudget(): boolean {
   return true;
 }
 
-function saveChat(sessionId: string, locale: Locale, turns: ChatTurn[], mode: "ai" | "basic", consultation: boolean) {
+function saveChat(sessionId: string, owner: string, locale: Locale, turns: ChatTurn[], mode: "ai" | "basic", consultation: boolean) {
   const transcript = JSON.stringify(turns.slice(-60));
   const exists = get("SELECT id FROM assistant_chats WHERE session_id = ?", sessionId);
   if (exists) {
+    // owner_hash in the WHERE clause: only the owning browser can ever change a conversation
     run(
-      "UPDATE assistant_chats SET locale = ?, transcript = ?, turns = ?, mode = ?, consultation = MAX(consultation, ?), is_read = 0, updated_at = datetime('now') WHERE session_id = ?",
-      locale, transcript, turns.filter((t) => t.role === "user").length, mode, consultation ? 1 : 0, sessionId,
+      "UPDATE assistant_chats SET locale = ?, transcript = ?, turns = ?, mode = ?, consultation = MAX(consultation, ?), is_read = 0, updated_at = datetime('now') WHERE session_id = ? AND owner_hash = ?",
+      locale, transcript, turns.filter((t) => t.role === "user").length, mode, consultation ? 1 : 0, sessionId, owner,
     );
   } else {
     run(
-      "INSERT INTO assistant_chats (session_id, locale, transcript, turns, mode, consultation) VALUES (?,?,?,?,?,?)",
-      sessionId, locale, transcript, turns.filter((t) => t.role === "user").length, mode, consultation ? 1 : 0,
+      "INSERT INTO assistant_chats (session_id, owner_hash, locale, transcript, turns, mode, consultation) VALUES (?,?,?,?,?,?,?)",
+      sessionId, owner, locale, transcript, turns.filter((t) => t.role === "user").length, mode, consultation ? 1 : 0,
     );
   }
 }
@@ -160,6 +173,8 @@ async function runClaude(locale: Locale, sessionId: string, turns: ChatTurn[], e
 
 export async function POST(request: Request) {
   const ip = clientIp(request.headers);
+  const chat = chatToken(request.headers.get("cookie"));
+  const owner = ownerHash(chat.token);
   const allowed = rateLimit(`assistant:${ip}`, 30, 10 * 60 * 1000);
   const raw = allowed ? await readBody(request, MAX_BODY) : null;
   let input: ReturnType<typeof sanitize> = null;
@@ -176,8 +191,15 @@ export async function POST(request: Request) {
       try {
         if (!allowed) return emit({ type: "error", code: "rate_limited" });
         if (!input) return emit({ type: "error", code: "bad_request" });
-        const { sessionId, locale, message } = input;
-        const history = loadHistory(sessionId);
+        const { locale, message } = input;
+        let { sessionId } = input;
+        const loaded = loadHistory(sessionId, owner);
+        if (!loaded.owned) {
+          // Not this browser's conversation: never load or extend it; continue in a new one.
+          sessionId = crypto.randomUUID();
+          emit({ type: "session", sessionId });
+        }
+        const history = loaded.turns;
         if (history.filter((t) => t.role === "user").length >= MAX_USER_TURNS || !rateLimit(`assistant-s:${sessionId}`, 20, 10 * 60 * 1000)) {
           return emit({ type: "error", code: "rate_limited" });
         }
@@ -211,7 +233,7 @@ export async function POST(request: Request) {
           emit({ type: "text", delta: reply });
         }
 
-        saveChat(sessionId, finalLocale, [...turns, { role: "assistant", text: reply }], mode, consultation);
+        saveChat(sessionId, owner, finalLocale, [...turns, { role: "assistant", text: reply }], mode, consultation);
         emit({ type: "done", mode });
       } catch (err) {
         console.error("[assistant] failed:", err);
@@ -222,7 +244,7 @@ export async function POST(request: Request) {
     },
   });
 
-  return new Response(body, {
-    headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" },
-  });
+  const headers = new Headers({ "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" });
+  if (chat.isNew) headers.append("Set-Cookie", chatCookie(chat.token));
+  return new Response(body, { headers });
 }

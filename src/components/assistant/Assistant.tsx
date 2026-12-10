@@ -300,6 +300,9 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
               if (a.type === "language") pendingLocale = a.locale;
               const label = doAction(a);
               patch((m) => ({ ...m, chips: [...(m.chips ?? []), label] }));
+            } else if (ev.type === "session" && typeof ev.sessionId === "string") {
+              // the server started a new conversation for this browser; use its id from now on
+              session.current = ev.sessionId;
             } else if (ev.type === "done") {
               setMode(ev.mode);
             } else if (ev.type === "error") {

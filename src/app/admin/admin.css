@@ -204,3 +204,13 @@ td a.title:hover { color: var(--accent); }
 .backup-codes { margin: 0; padding: 14px 14px 14px 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; border-radius: 14px; background: var(--bg); font-family: ui-monospace, "IBM Plex Mono", monospace; font-size: 16px; color: var(--ink); }
 .tfa-on { color: var(--ok); font-weight: 700; }
 .tfa-off { color: #b4232f; font-weight: 700; }
+
+/* Roles + security log (Hesab və istifadəçilər) */
+.role-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #eef1f8; color: #4a5370; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.role-owner { background: #efe5fb; color: #6c12a8; }
+table.audit { width: 100%; font-size: 13px; border-collapse: collapse; }
+table.audit th { text-align: left; font-size: 12px; color: var(--ink-3); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line, #e6e9f2); }
+table.audit td { padding: 7px 8px; border-bottom: 1px solid var(--line, #eef0f6); vertical-align: top; }
+.audit-act { font-weight: 700; white-space: nowrap; }
+.audit-login_failed, .audit-login_locked, .audit-2fa_failed, .audit-step_up_failed { color: #b4232f; }
+.audit-user_remove, .audit-2fa_reset, .audit-role_change, .audit-user_add { color: #6c12a8; }

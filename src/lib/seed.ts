@@ -230,3 +230,18 @@ export function initRndNewsOnce(db: DatabaseSync) {
   db.prepare("UPDATE news SET rnd = 1 WHERE slug IN ('3-new-cves', 'rnd-center', 'mediaradar')").run();
   db.prepare("INSERT INTO settings (key, value) VALUES ('news_rnd_init', '1') ON CONFLICT(key) DO NOTHING").run();
 }
+
+/**
+ * Role tiers: there is always at least one owner. On the first start after roles were introduced
+ * (and whenever no owner is left), the ADMIN_EMAIL account becomes owner, otherwise the oldest one.
+ * Every other existing admin stays an editor until an owner changes it.
+ */
+export function ensureOwner(db: DatabaseSync) {
+  if (db.prepare("SELECT 1 FROM users WHERE role = 'owner'").get()) return;
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase() ?? "";
+  const pick = (email && (db.prepare("SELECT id FROM users WHERE lower(email) = ?").get(email) as { id: number } | undefined)) ||
+    (db.prepare("SELECT id FROM users ORDER BY id LIMIT 1").get() as { id: number } | undefined);
+  if (!pick) return;
+  db.prepare("UPDATE users SET role = 'owner' WHERE id = ?").run(pick.id);
+  db.prepare("INSERT INTO admin_audit (actor_email, action, target, detail) SELECT 'system', 'role_change', email, 'owner (no owner existed)' FROM users WHERE id = ?").run(pick.id);
+}

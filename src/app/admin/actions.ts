@@ -5,13 +5,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { completeLogin, createSession, destroySession, getPending, requireAdmin, revokeUserSessions, setSessionData, updatePending } from "@/lib/auth";
+import { completeLogin, createSession, destroySession, getAdmin, getPending, requireAdmin, requireOwner, revokeUserSessions, setSessionData, updatePending, type AdminUser } from "@/lib/auth";
+import { audit } from "@/lib/audit";
 import { hashBackup, newBackupCodes, newSecret, verifyCode } from "@/lib/totp";
 import { clearHits, clientIp, hits, rateLimit, recordHit } from "@/lib/security";
 import { get, run, UPLOAD_DIR, PRIVATE_DIR } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { columnsOf, LOCALES, resources, SETTING_KEYS } from "@/lib/admin/resources";
 import { LINK_ERROR, safeLink } from "@/lib/url";
+import { sanitizeSvg } from "@/lib/svg";
 
 /** Settings that are links (validated on save, see src/lib/url.ts). */
 const SETTING_LINKS: [string, string][] = [["map_url", "Xəritə linki"], ["linkedin", "LinkedIn"], ["facebook", "Facebook"], ["instagram", "Instagram"], ["x", "X (Twitter)"]];
@@ -32,17 +34,24 @@ const TOO_MANY = "Çox sayda cəhd. 15 dəqiqə sonra yenidən yoxlayın.";
 
 export async function login(formData: FormData) {
   const ip = clientIp(await headers());
-  if (!rateLimit(`login:${ip}`, 8, LOGIN_WINDOW)) back("/admin/login", { error: TOO_MANY });
   const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 200);
+  if (!rateLimit(`login:${ip}`, 8, LOGIN_WINDOW)) {
+    await audit("login_locked", null, email, "too many attempts from this IP");
+    back("/admin/login", { error: TOO_MANY });
+  }
   const password = String(formData.get("password") ?? "").slice(0, 200);
   // Per-account lockout: stops slow brute force spread over many IP addresses.
   const acct = `login-acct:${email}`;
-  if (hits(acct, LOGIN_WINDOW) >= 10) back("/admin/login", { error: TOO_MANY });
+  if (hits(acct, LOGIN_WINDOW) >= 10) {
+    await audit("login_locked", null, email, "account locked for 15 minutes");
+    back("/admin/login", { error: TOO_MANY });
+  }
   const user = get<{ id: number; password_hash: string; totp_enabled: number }>("SELECT id, password_hash, totp_enabled FROM users WHERE lower(email) = ?", email);
   // Unknown email: check against a dummy hash anyway, so both cases take the same time.
   const ok = user ? await verifyPassword(password, user.password_hash) : (await verifyPassword(password, (dummyHash ??= await hashPassword(crypto.randomBytes(16).toString("hex")))), false);
   if (!user || !ok) {
     recordHit(acct);
+    await audit("login_failed", null, email, user ? "wrong password" : "unknown email");
     back("/admin/login", { error: "E-poçt və ya şifrə yanlışdır." });
   }
   // Password is right: the panel only opens after the second factor.
@@ -88,6 +97,7 @@ export async function verifyTwoFactor(formData: FormData) {
     if (code.length < 8 || i < 0) {
       recordHit(acct);
       recordHit(fails);
+      await audit("2fa_failed", { id: pending.id, email: pending.email }, pending.email, "wrong authenticator/backup code");
       back("/admin/login/verify", { error: "Kod yanlışdır və ya vaxtı keçib." });
     }
     codes.splice(i, 1); // backup codes are single-use
@@ -97,6 +107,7 @@ export async function verifyTwoFactor(formData: FormData) {
   clearHits(acct);
   clearHits(fails);
   await completeLogin(pending.id, pending.tokenHash);
+  await audit("login", { id: pending.id, email: pending.email }, pending.email, backupLeft >= 0 ? `with a backup code (${backupLeft} left)` : "password + authenticator");
   redirect(backupLeft >= 0 ? `/admin/account?backup=${backupLeft}` : "/admin");
 }
 
@@ -124,6 +135,7 @@ export async function finishTwoFactorSetup() {
   if (!pending) redirect("/admin/login");
   await revokeUserSessions(pending.id, true); // any session from before 2FA is ended
   await completeLogin(pending.id, pending.tokenHash);
+  await audit("2fa_setup", { id: pending.id, email: pending.email }, pending.email, "authenticator set up, first full login");
   redirect("/admin");
 }
 
@@ -131,20 +143,15 @@ export async function regenerateBackupCodes() {
   const me = await requireAdmin();
   const codes = newBackupCodes();
   run("UPDATE users SET backup_codes = ? WHERE id = ?", JSON.stringify(codes.map(hashBackup)), me.id);
+  await audit("backup_codes", me, me.email, "new backup codes generated");
   await setSessionData(JSON.stringify({ backupCodes: codes }));
   redirect("/admin/account?codes=1");
 }
 
-/** For an admin who lost their phone: they set up two-factor login again at their next login. */
-export async function resetTwoFactor(id: number) {
-  const me = await requireAdmin();
-  if (id === me.id) back("/admin/account", { error: "Öz iki faktorlu girişinizi sıfırlaya bilməzsiniz. Ehtiyat kodlarından istifadə edin və ya başqa admindən xahiş edin." });
-  run("UPDATE users SET totp_secret = '', totp_enabled = 0, totp_last_step = 0, backup_codes = '[]' WHERE id = ?", id);
-  await revokeUserSessions(id);
-  back("/admin/account", { saved: "1" });
-}
 
 export async function logout() {
+  const me = await getAdmin();
+  if (me) await audit("logout", me, me.email);
   await destroySession();
   redirect("/admin/login");
 }
@@ -282,26 +289,71 @@ export async function changePassword(formData: FormData) {
   if (next !== confirm) back("/admin/account", { error: "Şifrələr uyğun gəlmir." });
   run("UPDATE users SET password_hash = ? WHERE id = ?", await hashPassword(next), user.id);
   await revokeUserSessions(user.id, true); // sign out every other device
+  await audit("password_change", user, user.email, "own password changed, other sessions ended");
   back("/admin/account", { saved: "1" });
 }
+
+/* ---------- Admin accounts: owners only, with a fresh authenticator code (step-up) ---------- */
+const ACCOUNT = "/admin/account";
+
+/**
+ * Re-verifies the acting owner right before an account-security change: their current
+ * authenticator code (each code works once). 5 wrong codes per 15 minutes, then a pause.
+ */
+async function stepUp(me: AdminUser, formData: FormData) {
+  if (hits(`stepup:${me.id}`, LOGIN_WINDOW) >= 5) back(ACCOUNT, { error: TOO_MANY });
+  const u = get<TotpUser>("SELECT totp_secret, totp_last_step, backup_codes FROM users WHERE id = ?", me.id);
+  const step = u ? verifyCode(u.totp_secret, String(formData.get("code") ?? "").slice(0, 20), u.totp_last_step) : null;
+  if (step === null) {
+    recordHit(`stepup:${me.id}`);
+    await audit("step_up_failed", me, me.email, "wrong or reused authenticator code");
+    back(ACCOUNT, { error: "Təsdiq kodu yanlışdır və ya artıq istifadə olunub. Autentifikator tətbiqindəki növbəti kodu daxil edin." });
+  }
+  run("UPDATE users SET totp_last_step = ? WHERE id = ?", step, me.id);
+}
+
+const ownerCount = () => get<{ n: number }>("SELECT COUNT(*) AS n FROM users WHERE role = 'owner'")?.n ?? 0;
 
 export async function addUser(formData: FormData) {
-  await requireAdmin();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) back("/admin/account", { error: "E-poçt yanlışdır." });
-  if (password.length < 10) back("/admin/account", { error: "Şifrə ən azı 10 simvol olmalıdır." });
-  if (get("SELECT id FROM users WHERE lower(email) = ?", email)) back("/admin/account", { error: "Bu istifadəçi artıq mövcuddur." });
-  run("INSERT INTO users (email, password_hash) VALUES (?, ?)", email, await hashPassword(password));
-  back("/admin/account", { saved: "1" });
+  const me = await requireOwner();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 200);
+  const password = String(formData.get("password") ?? "").slice(0, 200);
+  const role = formData.get("role") === "owner" ? "owner" : "editor";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) back(ACCOUNT, { error: "E-poçt yanlışdır." });
+  if (password.length < 10) back(ACCOUNT, { error: "Şifrə ən azı 10 simvol olmalıdır." });
+  if (get("SELECT id FROM users WHERE lower(email) = ?", email)) back(ACCOUNT, { error: "Bu istifadəçi artıq mövcuddur." });
+  await stepUp(me, formData);
+  run("INSERT INTO users (email, password_hash, role) VALUES (?, ?, ?)", email, await hashPassword(password), role);
+  await audit("user_add", me, email, `role ${role}`);
+  back(ACCOUNT, { saved: "1" });
 }
 
-export async function removeUser(id: number) {
-  const me = await requireAdmin();
-  if (id === me.id) back("/admin/account", { error: "Öz hesabınızı silə bilməzsiniz." });
-  await revokeUserSessions(id);
-  run("DELETE FROM users WHERE id = ?", id);
-  back("/admin/account", { saved: "1" });
+/** Role change, 2FA reset or removal of another admin (one form, one confirmation code). */
+export async function manageUser(formData: FormData) {
+  const me = await requireOwner();
+  const id = Number(formData.get("user"));
+  const op = String(formData.get("op") ?? "");
+  const target = get<{ id: number; email: string; role: string; totp_enabled: number }>("SELECT id, email, role, totp_enabled FROM users WHERE id = ?", Number.isSafeInteger(id) ? id : 0);
+  if (!target) back(ACCOUNT, { error: "İstifadəçi tapılmadı." });
+  if (!["make_owner", "make_editor", "reset_2fa", "remove"].includes(op)) back(ACCOUNT, { error: "Əməliyyat seçin." });
+  if (target.id === me.id) back(ACCOUNT, { error: "Öz hesabınıza bu əməliyyatı tətbiq edə bilməzsiniz. Başqa owner-dən xahiş edin." });
+  const lastOwner = target.role === "owner" && ownerCount() <= 1;
+  if (lastOwner && (op === "make_editor" || op === "remove")) back(ACCOUNT, { error: "Sonuncu owner-i silmək və ya editor etmək olmaz." });
+  await stepUp(me, formData);
+  if (op === "make_owner" || op === "make_editor") {
+    const role = op === "make_owner" ? "owner" : "editor";
+    run("UPDATE users SET role = ? WHERE id = ?", role, target.id);
+    await audit("role_change", me, target.email, `${target.role} → ${role}`);
+  } else if (op === "reset_2fa") {
+    run("UPDATE users SET totp_secret = '', totp_enabled = 0, totp_last_step = 0, backup_codes = '[]' WHERE id = ?", target.id);
+    await revokeUserSessions(target.id);
+    await audit("2fa_reset", me, target.email, "sets up 2FA again at next login; sessions ended");
+  } else {
+    await revokeUserSessions(target.id);
+    run("DELETE FROM users WHERE id = ?", target.id);
+    await audit("user_remove", me, target.email, `was ${target.role}`);
+  }
+  back(ACCOUNT, { saved: "1" });
 }
 
 /* ---------- AI chats ---------- */
@@ -418,34 +470,10 @@ export async function saveSeo(formData: FormData) {
 }
 
 /* ---------- Brand assets ---------- */
-/**
- * Allow-list style check for uploaded SVG logos: no scripts, event handlers, links, animations,
- * external references or entity tricks. Checked on the raw text and after decoding entities.
- * (Served from /brand/live with a script-blocking CSP as a second layer.)
- */
-function svgIsClean(raw: string): boolean {
-  const named: Record<string, string> = { colon: ":", tab: "\t", newline: "\n", lpar: "(", rpar: ")", sol: "/", period: ".", quot: '"', apos: "'", amp: "&", lt: "<", gt: ">" };
-  const decoded = raw
-    .replace(/&#x([0-9a-f]+);?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16) || 32))
-    .replace(/&#(\d+);?/g, (_, d) => String.fromCodePoint(Number(d) || 32))
-    .replace(/&([a-z]+);/gi, (m, n) => named[n.toLowerCase()] ?? m);
-  const bad = [
-    /<!(?:DOCTYPE|ENTITY)/i,
-    /<\s*(?:script|foreignObject|iframe|embed|object|a|animate\w*|set|handler|listener|style)\b/i,
-    /\son[a-z]+\s*=/i,
-    /(?:xlink:)?href\s*=\s*["']?\s*(?!#|data:image\/(?:png|jpe?g|gif|webp);base64,)/i,
-    /url\(\s*["']?\s*(?!#)/i,
-    /@import/i,
-  ];
-  const squashed = decoded.replace(/[\u0000-\u0020]+/g, "");
-  return !bad.some((re) => re.test(raw) || re.test(decoded)) && !/javascript:|vbscript:/i.test(squashed);
-}
 
 async function saveSvg(file: File): Promise<string> {
   if (file.size > 1024 * 1024) throw new Error("SVG 1 MB-dan böyük olmamalıdır.");
-  const text = await file.text();
-  if (!/<svg[\s>]/i.test(text)) throw new Error("SVG faylı tanınmadı.");
-  if (!svgIsClean(text)) throw new Error("SVG-də skript, link və ya aktiv məzmun var. Təmiz SVG yükləyin.");
+  const text = sanitizeSvg(await file.text()); // throws with a message when the file is not acceptable
   const name = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.svg`;
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
   fs.writeFileSync(path.join(UPLOAD_DIR, name), text);

@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { all, get } from "@/lib/db";
+import { all } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { firstParam, type SearchParams } from "@/lib/params";
+import { chatRef } from "@/lib/assistant/session";
 
 type Row = { id: number; session_id: string; locale: string; transcript: string; turns: number; mode: string; consultation: number; is_read: number; updated_at: string };
 
 export default async function ChatsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireAdmin();
   const sp = await searchParams;
-  const session = firstParam(sp.session);
+  const ref = firstParam(sp.ref, 32);
   const deleted = firstParam(sp.deleted);
-  if (session) {
-    const hit = get<{ id: number }>("SELECT id FROM assistant_chats WHERE session_id = ?", session);
+  if (/^[0-9a-f]{16}$/.test(ref)) {
+    // link from a consultation email: a hash of the session id, never the id itself
+    const hit = all<{ id: number; session_id: string }>("SELECT id, session_id FROM assistant_chats ORDER BY id DESC").find((c) => chatRef(c.session_id) === ref);
     if (hit) redirect(`/admin/chats/${hit.id}`);
   }
   const rows = all<Row>("SELECT * FROM assistant_chats ORDER BY updated_at DESC LIMIT 300");

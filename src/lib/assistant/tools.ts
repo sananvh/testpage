@@ -5,6 +5,7 @@ import { locales, type Locale } from "@/i18n/config";
 import { get, run } from "@/lib/db";
 import { sendMail } from "@/lib/mail";
 import { allowedPaths } from "./knowledge";
+import { chatRef } from "./session";
 
 /** Client-side effects the widget performs when the assistant uses a tool. */
 export type AssistantAction =
@@ -135,7 +136,7 @@ export async function runTool(name: string, input: unknown, locale: Locale, sess
         "",
         lead.message,
         "",
-        `Admin panel: /admin/submissions/${id} · Söhbət: /admin/chats?session=${sessionId}`,
+        `Admin panel: /admin/submissions/${id} · Söhbət: /admin/chats?ref=${chatRef(sessionId)}`,
       ].join("\n"),
     });
     if (sent) run("UPDATE submissions SET emailed = 1 WHERE id = ?", id);
