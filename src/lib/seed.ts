@@ -226,14 +226,17 @@ export function seedMediaRadarOnce(db: DatabaseSync) {
 
 /**
  * The MEDIA RADAR press release was rewritten (December 2026): replace the title and text of the
- * existing article once, in all three languages. Later edits in the admin are kept.
+ * existing article once, in all three languages, and point the product card to https://mediaradar.io/.
+ * Later edits in the admin are kept.
  */
 export function updateMediaRadarPressOnce(db: DatabaseSync) {
-  if (db.prepare("SELECT 1 FROM settings WHERE key = 'mediaradar_press_v3'").get()) return;
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'mediaradar_press_v4'").get()) return;
   const n = mediaRadarNews;
   db.prepare("UPDATE news SET title_az = ?, title_en = ?, title_ru = ?, body_az = ?, body_en = ?, body_ru = ? WHERE slug = ?")
     .run(n.title.az, n.title.en, n.title.ru, n.body.az, n.body.en, n.body.ru, n.slug);
-  db.prepare("INSERT INTO settings (key, value) VALUES ('mediaradar_press_v3', '1') ON CONFLICT(key) DO NOTHING").run();
+  // the product moved from new.mediaradar.io to mediaradar.io
+  db.prepare("UPDATE own_products SET url = ? WHERE url = 'https://new.mediaradar.io/'").run(mediaRadarProduct.url);
+  db.prepare("INSERT INTO settings (key, value) VALUES ('mediaradar_press_v4', '1') ON CONFLICT(key) DO NOTHING").run();
 }
 
 /** The R&D page used to show a fixed list of articles; mark those (and the MEDIA RADAR launch) once as R&D news. */

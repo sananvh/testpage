@@ -2,15 +2,14 @@ import { Fragment } from "react";
 
 /**
  * Renders admin-edited plain text safely (no HTML):
- * blank line = new paragraph, "- " = bullet, "## " = heading, URLs become links
- * (shown without "https://" and a trailing slash, e.g. mediaradar.io).
+ * blank line = new paragraph, "- " = bullet, "## " = heading, URLs become links.
  */
 function linkify(text: string) {
   const parts = text.split(/(https?:\/\/[^\s)]+)/g);
   return parts.map((p, i) =>
     /^https?:\/\//.test(p) ? (
       <a key={i} href={p} target="_blank" rel="noreferrer">
-        {p.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+        {p}
       </a>
     ) : (
       <Fragment key={i}>{p}</Fragment>

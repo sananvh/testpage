@@ -65,7 +65,7 @@ export default function OwnProducts({ products, t }: { products: OwnProduct[]; t
                   </span>
                 )}
               </div>
-              <span className={s.host}>{p.url.replace(/^https:\/\//, "").replace(/\/$/, "")}</span>
+              <span className={s.host}>{p.url}</span>
             </div>
           </article>
         </Reveal>

@@ -1,9 +1,9 @@
-// MEDIA RADAR: Cyberpoint R&D product (texts based on https://new.mediaradar.io/). Editable in the admin.
+// MEDIA RADAR: Cyberpoint R&D product (texts based on https://mediaradar.io/). Editable in the admin.
 type L = { az: string; en: string; ru: string };
 
 export const mediaRadarProduct = {
   name: "MEDIA RADAR",
-  url: "https://new.mediaradar.io/",
+  url: "https://mediaradar.io/",
   logo: "/products/mediaradar-logo.svg",
   logo_dark: "/products/mediaradar-logo-light.svg",
   app_ios: "https://apps.apple.com/az/app/mediaradar-az/id6748363960",
@@ -45,7 +45,7 @@ Media Radar-ın əsas üstünlüklərindən biri xəbəri ilk kimin verdiyini v�
 
 Platforma dövlət qurumları, PR agentlikləri, şirkətlər və jurnalistlər üçün, bir sözlə, media ilə işləyən hər kəs üçün nəzərdə tutulub.
 
-Ətraflı məlumat və qeydiyyat: https://mediaradar.io`,
+Ətraflı məlumat və qeydiyyat: https://mediaradar.io/`,
     en: `Cyberpoint's Research and Development (R&D) Center has launched Media Radar, a new platform. It monitors news sites, Telegram, YouTube, Facebook and TikTok around the clock and, out of that whole stream, delivers to each user only the news that matters to them.
 
 The system reads a wide range of sources continuously, and turns the speech in YouTube and TikTok videos into text with a speech-recognition model. Ads, "subscribe" calls, site widgets and strings of emoji are removed automatically, leaving only the story itself. The platform then identifies each item's language, category and tone, and recognises the same story when it appears in different sources and brings it together in one place.
@@ -56,7 +56,7 @@ News that matches a user's topics is sent straight away, as an instant alert or 
 
 The platform is designed for government bodies, PR agencies, companies and journalists: in short, for everyone who works with the media.
 
-More information and sign-up: https://mediaradar.io`,
+More information and sign-up: https://mediaradar.io/`,
     ru: `Центр исследований и разработок (R&D) Cyberpoint представил новую платформу Media Radar. Она непрерывно отслеживает новостные сайты, Telegram, YouTube, Facebook и TikTok и из всего этого потока доставляет пользователю только те новости, которые важны именно ему.
 
 Система постоянно считывает самые разные источники, а речь в видео YouTube и TikTok переводит в текст с помощью модели распознавания речи. Реклама, призывы «подписывайтесь», виджеты сайтов и цепочки эмодзи удаляются автоматически, и остаётся только сама новость. Затем платформа определяет язык, категорию и тональность материала, узнаёт одну и ту же историю, вышедшую в разных источниках, и объединяет её в одном месте.
@@ -67,6 +67,6 @@ More information and sign-up: https://mediaradar.io`,
 
 Платформа предназначена для государственных учреждений, PR-агентств, компаний и журналистов — словом, для всех, кто работает со СМИ.
 
-Подробнее и регистрация: https://mediaradar.io`,
+Подробнее и регистрация: https://mediaradar.io/`,
   } as L,
 };
