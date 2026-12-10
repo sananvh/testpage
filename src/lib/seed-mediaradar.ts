@@ -30,61 +30,37 @@ export const mediaRadarNews = {
   date: "2026-11-18",
   image: "/news/mediaradar.jpg",
   title: {
-    az: "Cyberpoint R&D Mərkəzi yeni məhsulunu təqdim edir: MEDIA RADAR",
-    en: "Cyberpoint R&D launches MEDIA RADAR, a live media monitoring platform",
-    ru: "R&D-центр Cyberpoint представляет MEDIA RADAR — платформу мониторинга СМИ в реальном времени",
+    az: "Cyberpoint medianı və sosial şəbəkələri real vaxt rejimində izləyən Media Radar platformasını təqdim edib",
+    en: "Cyberpoint launches Media Radar, a platform that monitors news media and social networks in real time",
+    ru: "Cyberpoint представила платформу Media Radar для мониторинга СМИ и социальных сетей в режиме реального времени",
   } as L,
   body: {
-    az: `Cyberpoint-in Tədqiqat və İnkişaf (R&D) Mərkəzi yeni məhsulunu təqdim edir: MEDIA RADAR, medianın və sosial şəbəkələrin canlı monitorinqi platforması.
+    az: `Cyberpoint-in Tədqiqat və İnkişaf (R&D) Mərkəzi yeni Media Radar platformasını təqdim edib. Platforma xəbər saytlarını, Telegram, YouTube, Facebook və TikTok-u fasiləsiz izləyir. Bütün bu axından istifadəçiyə yalnız onun üçün vacib olan xəbərləri çatdırır.
 
-MEDIA RADAR xəbər saytlarını, Telegram, YouTube, Facebook və TikTok-u fasiləsiz izləyir, mətni təmizləyir, tonu və mövzunu müəyyən edir və istifadəçiyə yalnız vacib olanı çatdırır.
+Sistem fərqli mənbələri davamlı olaraq oxuyur. YouTube və TikTok videolarındakı danışığı isə nitqi tanıma modeli ilə mətnə çevirir. Reklamlar, «abunə olun» çağırışları, sayt vidcetləri və emoji yığınları avtomatik silinir və geriyə yalnız xəbərin özü qalır. Bundan sonra platforma materialın dilini, kateqoriyasını və tonunu müəyyən edir. Müxtəlif mənbələrdə çıxan eyni hekayəni tanıyıb bir yerdə birləşdirir.
 
-## Necə işləyir
-- Toplayır: xəbər saytları, Telegram kanalları, YouTube, Facebook və TikTok dayanmadan oxunur; YouTube və TikTok videolarındakı danışıq nitqi tanıma modeli ilə mətnə çevrilir.
-- Təmizləyir: reklam, «abunə olun» çağırışları, sayt vidcetləri və emoji yığınları silinir, yalnız xəbərin özü qalır.
-- Anlayır: dil, kateqoriya və ton avtomatik müəyyən edilir; eyni hekayə müxtəlif mənbələrdə tanınır və birləşdirilir.
-- Xəbər verir: mövzunuza uyğun xəbər dərhal bildiriş və ya gündəlik xülasə kimi tətbiqə, telefona və e-poçta gəlir.
+Media Radar-ın əsas üstünlüklərindən biri xəbəri ilk kimin verdiyini və onun platformalar arasında necə yayıldığını dəqiqəbədəqiqə göstərməsidir. Platforma həmçinin heşteq kampaniyalarını aşkarlayır və hesabatlar hazırlayır.
 
-## Xəbəri ilk kim verdi?
-MEDIA RADAR eyni hekayəni bütün platformalarda tanıyır, onu ilk kimin verdiyini və necə yayıldığını dəqiqəbədəqiqə göstərir. Tonallıq, oxşar xəbərlərin birləşdirilməsi, heşteq kampaniyalarının aşkarlanması və hesabatlar da platformanın imkanlarındandır.
+İstifadəçinin mövzusuna uyğun xəbərlər dərhal bildiriş və ya gündəlik xülasə şəklində tətbiqə, telefona və e-poçta göndərilir. iOS və Android tətbiqləri bildirişi xəbər çıxdığı anda çatdırır.
 
-## Kimlər üçündür
-Dövlət qurumları, PR agentlikləri, şirkətlər və jurnalistlər, yəni media ilə işləyən hər kəs üçün. iOS və Android tətbiqləri bildirişi xəbər çıxan anda çatdırır.
+Platforma dövlət qurumları, PR agentlikləri, şirkətlər və jurnalistlər üçün, bir sözlə, media ilə işləyən hər kəs üçün nəzərdə tutulub.`,
+    en: `Cyberpoint's Research and Development (R&D) Center has launched Media Radar, a new platform. It monitors news sites, Telegram, YouTube, Facebook and TikTok around the clock and, out of that whole stream, delivers to each user only the news that matters to them.
 
-Ətraflı məlumat və qeydiyyat: https://new.mediaradar.io/`,
-    en: `Cyberpoint's Research & Development (R&D) Center introduces its new product: MEDIA RADAR, a platform for live monitoring of news and social media.
+The system reads a wide range of sources continuously, and turns the speech in YouTube and TikTok videos into text with a speech-recognition model. Ads, "subscribe" calls, site widgets and strings of emoji are removed automatically, leaving only the story itself. The platform then identifies each item's language, category and tone, and recognises the same story when it appears in different sources and brings it together in one place.
 
-MEDIA RADAR watches news sites, Telegram, YouTube, Facebook and TikTok around the clock, cleans the text, detects tone and topic, and brings users only what matters.
+One of Media Radar's key strengths is that it shows, minute by minute, who broke a story first and how it spread across platforms. The platform also detects hashtag campaigns and prepares reports.
 
-## How it works
-- Collect: news sites, Telegram channels, YouTube, Facebook and TikTok are read non-stop; speech in YouTube and TikTok videos is turned into text by a speech-to-text model.
-- Clean: ads, "subscribe" calls, site widgets and emoji runs are removed, so only the story stays.
-- Understand: language, category and tone are detected automatically; the same story is recognised across sources and grouped.
-- Alert: a story that matches your topic arrives at once or in a daily digest, in the app, on your phone and by email.
+News that matches a user's topics is sent straight away, as an instant alert or a daily digest, to the app, to their phone and by email. The iOS and Android apps deliver the alert the moment a story breaks.
 
-## Who reported first?
-MEDIA RADAR recognises the same story on every platform and shows who broke it and how it spread, minute by minute. Tone analysis, merging of similar stories, hashtag campaign detection and reports are also part of the platform.
+The platform is designed for government bodies, PR agencies, companies and journalists: in short, for everyone who works with the media.`,
+    ru: `Центр исследований и разработок (R&D) Cyberpoint представил новую платформу Media Radar. Она непрерывно отслеживает новостные сайты, Telegram, YouTube, Facebook и TikTok и из всего этого потока доставляет пользователю только те новости, которые важны именно ему.
 
-## Who it is for
-Government bodies, PR agencies, companies and journalists: everyone who works with the media. The iOS and Android apps deliver the alert the moment a story breaks.
+Система постоянно считывает самые разные источники, а речь в видео YouTube и TikTok переводит в текст с помощью модели распознавания речи. Реклама, призывы «подписывайтесь», виджеты сайтов и цепочки эмодзи удаляются автоматически, и остаётся только сама новость. Затем платформа определяет язык, категорию и тональность материала, узнаёт одну и ту же историю, вышедшую в разных источниках, и объединяет её в одном месте.
 
-More information and sign-up: https://new.mediaradar.io/`,
-    ru: `Центр исследований и разработок (R&D) Cyberpoint представляет новый продукт: MEDIA RADAR, платформу мониторинга СМИ и социальных сетей в реальном времени.
+Одно из главных преимуществ Media Radar — она поминутно показывает, кто первым опубликовал новость и как она распространялась между платформами. Платформа также выявляет хештег-кампании и готовит отчёты.
 
-MEDIA RADAR круглосуточно следит за новостными сайтами, Telegram, YouTube, Facebook и TikTok, очищает текст, определяет тональность и тему и приносит пользователю только важное.
+Новости по теме пользователя сразу отправляются в виде уведомления или ежедневной сводки в приложение, на телефон и по электронной почте. Приложения для iOS и Android присылают уведомление в момент выхода новости.
 
-## Как это работает
-- Собирает: новостные сайты, Telegram-каналы, YouTube, Facebook и TikTok читаются без остановки; речь в видео YouTube и TikTok превращается в текст моделью распознавания речи.
-- Очищает: реклама, призывы «подписывайтесь», виджеты сайтов и цепочки эмодзи удаляются, остаётся только сама новость.
-- Понимает: язык, категория и тональность определяются автоматически; одна и та же история узнаётся в разных источниках и объединяется.
-- Сообщает: новость по вашей теме приходит сразу или в ежедневной сводке — в приложении, на телефоне и по почте.
-
-## Кто опубликовал первым?
-MEDIA RADAR узнаёт одну и ту же историю на всех платформах и показывает, кто опубликовал её первым и как она распространялась, поминутно. Тональность, объединение похожих новостей, выявление хештег-кампаний и отчёты также входят в возможности платформы.
-
-## Для кого
-Для госучреждений, PR-агентств, компаний и журналистов — для всех, кто работает со СМИ. Приложения для iOS и Android присылают уведомление в момент появления новости.
-
-Подробнее и регистрация: https://new.mediaradar.io/`,
+Платформа предназначена для государственных учреждений, PR-агентств, компаний и журналистов — словом, для всех, кто работает со СМИ.`,
   } as L,
 };

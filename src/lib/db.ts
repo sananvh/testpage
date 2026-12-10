@@ -219,6 +219,7 @@ export function db(): DatabaseSync {
     seed.seedFaqIfEmpty(g.__cpdb);
     seed.seedCvesOnce(g.__cpdb);
     seed.seedMediaRadarOnce(g.__cpdb);
+    seed.updateMediaRadarPressOnce(g.__cpdb);
     seed.initRndNewsOnce(g.__cpdb);
     seed.ensureEnvAdmin(g.__cpdb);
     seed.ensureOwner(g.__cpdb);

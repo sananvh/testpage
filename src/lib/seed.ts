@@ -224,6 +224,18 @@ export function seedMediaRadarOnce(db: DatabaseSync) {
   db.prepare("INSERT INTO settings (key, value) VALUES ('seed_mediaradar', '1') ON CONFLICT(key) DO NOTHING").run();
 }
 
+/**
+ * The MEDIA RADAR press release was rewritten (December 2026): replace the title and text of the
+ * existing article once, in all three languages. Later edits in the admin are kept.
+ */
+export function updateMediaRadarPressOnce(db: DatabaseSync) {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'mediaradar_press_v2'").get()) return;
+  const n = mediaRadarNews;
+  db.prepare("UPDATE news SET title_az = ?, title_en = ?, title_ru = ?, body_az = ?, body_en = ?, body_ru = ? WHERE slug = ?")
+    .run(n.title.az, n.title.en, n.title.ru, n.body.az, n.body.en, n.body.ru, n.slug);
+  db.prepare("INSERT INTO settings (key, value) VALUES ('mediaradar_press_v2', '1') ON CONFLICT(key) DO NOTHING").run();
+}
+
 /** The R&D page used to show a fixed list of articles; mark those (and the MEDIA RADAR launch) once as R&D news. */
 export function initRndNewsOnce(db: DatabaseSync) {
   if (db.prepare("SELECT 1 FROM settings WHERE key = 'news_rnd_init'").get()) return;
