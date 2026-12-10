@@ -43,7 +43,9 @@ Media Radar-ın əsas üstünlüklərindən biri xəbəri ilk kimin verdiyini v�
 
 İstifadəçinin mövzusuna uyğun xəbərlər dərhal bildiriş və ya gündəlik xülasə şəklində tətbiqə, telefona və e-poçta göndərilir. iOS və Android tətbiqləri bildirişi xəbər çıxdığı anda çatdırır.
 
-Platforma dövlət qurumları, PR agentlikləri, şirkətlər və jurnalistlər üçün, bir sözlə, media ilə işləyən hər kəs üçün nəzərdə tutulub.`,
+Platforma dövlət qurumları, PR agentlikləri, şirkətlər və jurnalistlər üçün, bir sözlə, media ilə işləyən hər kəs üçün nəzərdə tutulub.
+
+Ətraflı məlumat və qeydiyyat: https://mediaradar.io`,
     en: `Cyberpoint's Research and Development (R&D) Center has launched Media Radar, a new platform. It monitors news sites, Telegram, YouTube, Facebook and TikTok around the clock and, out of that whole stream, delivers to each user only the news that matters to them.
 
 The system reads a wide range of sources continuously, and turns the speech in YouTube and TikTok videos into text with a speech-recognition model. Ads, "subscribe" calls, site widgets and strings of emoji are removed automatically, leaving only the story itself. The platform then identifies each item's language, category and tone, and recognises the same story when it appears in different sources and brings it together in one place.
@@ -52,7 +54,9 @@ One of Media Radar's key strengths is that it shows, minute by minute, who broke
 
 News that matches a user's topics is sent straight away, as an instant alert or a daily digest, to the app, to their phone and by email. The iOS and Android apps deliver the alert the moment a story breaks.
 
-The platform is designed for government bodies, PR agencies, companies and journalists: in short, for everyone who works with the media.`,
+The platform is designed for government bodies, PR agencies, companies and journalists: in short, for everyone who works with the media.
+
+More information and sign-up: https://mediaradar.io`,
     ru: `Центр исследований и разработок (R&D) Cyberpoint представил новую платформу Media Radar. Она непрерывно отслеживает новостные сайты, Telegram, YouTube, Facebook и TikTok и из всего этого потока доставляет пользователю только те новости, которые важны именно ему.
 
 Система постоянно считывает самые разные источники, а речь в видео YouTube и TikTok переводит в текст с помощью модели распознавания речи. Реклама, призывы «подписывайтесь», виджеты сайтов и цепочки эмодзи удаляются автоматически, и остаётся только сама новость. Затем платформа определяет язык, категорию и тональность материала, узнаёт одну и ту же историю, вышедшую в разных источниках, и объединяет её в одном месте.
@@ -61,6 +65,8 @@ The platform is designed for government bodies, PR agencies, companies and journ
 
 Новости по теме пользователя сразу отправляются в виде уведомления или ежедневной сводки в приложение, на телефон и по электронной почте. Приложения для iOS и Android присылают уведомление в момент выхода новости.
 
-Платформа предназначена для государственных учреждений, PR-агентств, компаний и журналистов — словом, для всех, кто работает со СМИ.`,
+Платформа предназначена для государственных учреждений, PR-агентств, компаний и журналистов — словом, для всех, кто работает со СМИ.
+
+Подробнее и регистрация: https://mediaradar.io`,
   } as L,
 };
