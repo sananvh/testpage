@@ -63,7 +63,7 @@ const KEY_LABELS: Record<string, string> = {
   trustLabel: "Tərəfdaş zolağının yazısı", badge: "Nişan (badge)", topic: "Forma mövzusu", more: "“Daha çox” linki", formTitle: "Forma başlığı",
   formText: "Forma mətni", whyTitle: "Kartlar bölməsinin başlığı", whoTitle: "Kartlar bölməsinin başlığı", mvvTitle: "Missiya bölməsinin başlığı",
   promiseTitle: "Vədlər bölməsinin başlığı", audienceTitle: "Auditoriya bölməsinin başlığı", audience: "Auditoriya mətni", newsTitle: "Xəbərlər bölməsinin başlığı",
-  cvesTitle: "CVE cədvəlinin başlığı", rndLabel: "R&D kartı: kiçik başlıq", rndValue: "R&D kartı: rəqəm", rndText: "R&D kartı: mətn", rndCta: "R&D kartı: düymə",
+  cvesTitle: "CVE cədvəlinin başlığı", rndLabel: "R&D kartı: kiçik başlıq", rndValue: "R&D kartı: rəqəm", rndText: "R&D kartı: mətn", rndAll: "R&D kartı: “bütün CVE-lər” linki", rndCta: "R&D kartı: düymə",
   ctaTitle: "Çağırış başlığı", ctaText: "Çağırış mətni", faqTitle: "Suallar bölməsinin başlığı", includes: "“Daxildir” başlığı", phase: "“Mərhələ” yazısı",
   vendors: "Vendorlar bölməsinin başlığı", company: "“Şirkət” bölməsi", team: "“Komanda” bölməsi", map: "Xəritə linkinin yazısı", updated: "Yenilənmə tarixi yazısı",
   notTranslated: "Tərcümə olunmayıb bildirişi", prev: "“Əvvəlki”", next: "“Növbəti”", empty: "Nəticə yoxdur mesajı", hint: "İpucu", results: "“nəticə” sözü",

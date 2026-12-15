@@ -71,7 +71,7 @@ const en: Dictionary = {
       ],
       rndLabel: "Research & Development", rndValue: "9 CVEs",
       rndText: "Our R&D team has discovered nine vulnerabilities in Windows kernel drivers. Each one has been registered with an official CVE identifier.",
-      rndCta: "Our research",
+      rndAll: "See all CVEs", rndCta: "Our research",
     },
     partners: { eyebrow: "Partners", title: "Working with the world’s leading security vendors", lede: "These partnerships let us offer our clients innovative, high-end solutions." },
     clients: { eyebrow: "Clients", title: "Organisations that trust us", lede: "From government agencies to banks and telecom operators. Every client is a partner to us." },

@@ -207,7 +207,7 @@ export function Approach({ locale, t, cves }: L & { cves: Cve[] }) {
           <p className={s.rndValue}>{a.rndValue}</p>
           <p className={s.rndText}>{a.rndText}</p>
           <ul className={s.cves}>
-            {cves.map((c) => (
+            {cves.slice(0, 3).map((c) => (
               <li key={c.id}>
                 <a href={`https://www.cve.org/CVERecord?id=${c.id}`} target="_blank" rel="noreferrer">
                   {c.id}
@@ -218,6 +218,11 @@ export function Approach({ locale, t, cves }: L & { cves: Cve[] }) {
               </li>
             ))}
           </ul>
+          {cves.length > 3 && (
+            <Link href={`/${locale}/research#cves`} className={s.cvesAll}>
+              {a.rndAll} ({cves.length}) <Icon name="arrow" />
+            </Link>
+          )}
           <Link href={`/${locale}/research`} className="btn btn-light btn-sm">
             {a.rndCta}
             <span className="btn-icon">

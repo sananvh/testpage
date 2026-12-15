@@ -286,6 +286,26 @@
   color: rgba(255, 255, 255, 0.55);
   overflow-wrap: anywhere;
 }
+.cvesAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #8db8ff;
+}
+.cvesAll svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
+}
+.cvesAll:hover {
+  text-decoration: underline;
+}
+.cvesAll:hover svg {
+  transform: translateX(3px);
+}
 
 /* ---------- Certificates ---------- */
 .certs {

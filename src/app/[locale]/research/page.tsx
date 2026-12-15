@@ -38,7 +38,7 @@ export default async function ResearchPage({ params }: LocaleParams) {
           <div className="section-tight" />
         </section>
       )}
-      <section className="container">
+      <section className="container" id="cves" style={{ scrollMarginTop: 96 }}>
         <SectionHead title={r.cvesTitle} />
         <Reveal className={s.tableWrap}>
           <table className={s.table}>

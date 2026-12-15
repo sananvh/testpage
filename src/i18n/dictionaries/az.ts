@@ -69,7 +69,7 @@ const az = {
       ],
       rndLabel: "Tədqiqat və İnkişaf", rndValue: "9 CVE",
       rndText: "R&D komandamız Windows kernel drayverlərində doqquz zəiflik aşkarlayıb. Hər biri rəsmi CVE identifikatoru ilə qeydiyyata alınıb.",
-      rndCta: "Tədqiqatlarımız",
+      rndAll: "Bütün CVE-lərə bax", rndCta: "Tədqiqatlarımız",
     },
     partners: { eyebrow: "Tərəfdaşlar", title: "Dünyanın aparıcı kibertəhlükəsizlik vendorları ilə", lede: "Bu əməkdaşlıq müştərilərimizə yenilikçi və yüksək səviyyəli həllər təqdim etməyə imkan verir." },
     clients: { eyebrow: "Müştərilər", title: "Bizə etibar edən təşkilatlar", lede: "Dövlət qurumlarından banklara və telekom operatorlarına qədər. Hər bir müştəri bizim üçün ayrıca tərəfdaşdır." },
