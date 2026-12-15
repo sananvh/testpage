@@ -7,6 +7,7 @@ import { products } from "@/content/services";
 import { seedNews } from "./seed-news";
 import { cves, cveImpacts } from "@/content/research";
 import { mediaRadarNews, mediaRadarProduct } from "./seed-mediaradar";
+import { evgaCves, evgaNews, evgaProduct } from "./seed-evga-cves";
 import { FAQ_SEED_VERSION, FAQ_V2_FROM, seedFaq } from "./seed-faq";
 import { seedServices } from "./seed-services";
 import { hashPasswordSync } from "./password";
@@ -237,6 +238,27 @@ export function updateMediaRadarPressOnce(db: DatabaseSync) {
   // the product moved from new.mediaradar.io to mediaradar.io
   db.prepare("UPDATE own_products SET url = ? WHERE url = 'https://new.mediaradar.io/'").run(mediaRadarProduct.url);
   db.prepare("INSERT INTO settings (key, value) VALUES ('mediaradar_press_v4', '1') ON CONFLICT(key) DO NOTHING").run();
+}
+
+/**
+ * 6 new CVEs (EVGA Precision X1, December 2026): the article (marked as R&D news) and the six rows of the
+ * R&D CVE table, newest first. Added once, also to existing databases; deleting them in the admin is respected.
+ */
+export function seedEvgaCvesOnce(db: DatabaseSync) {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'seed_6_new_cves'").get()) return;
+  const n = evgaNews;
+  if (!db.prepare("SELECT 1 FROM news WHERE slug = ?").get(n.slug)) {
+    db.prepare("INSERT INTO news (slug, date, image, rnd, title_az, title_en, title_ru, body_az, body_en, body_ru) VALUES (?,?,?,1,?,?,?,?,?,?)")
+      .run(n.slug, n.date, n.image, n.title.az, n.title.en, n.title.ru, n.body.az, n.body.en, n.body.ru);
+  }
+  const fresh = evgaCves.filter((c) => !db.prepare("SELECT 1 FROM cves WHERE cve_id = ?").get(c.id));
+  if (fresh.length) {
+    db.prepare("UPDATE cves SET sort = sort + ?").run(fresh.length); // keep the newest CVEs at the top of the table
+    const st = db.prepare("INSERT INTO cves (sort, cve_id, product, driver, impact_az, impact_en, impact_ru) VALUES (?,?,?,?,?,?,?)");
+    fresh.forEach((c, i) =>
+      st.run(i, c.id, evgaProduct.product, evgaProduct.driver, `CVSS ${c.cvss} — ${c.impact.az}`, `CVSS ${c.cvss} — ${c.impact.en}`, `CVSS ${c.cvss} — ${c.impact.ru}`));
+  }
+  db.prepare("INSERT INTO settings (key, value) VALUES ('seed_6_new_cves', '1') ON CONFLICT(key) DO NOTHING").run();
 }
 
 /** The R&D page used to show a fixed list of articles; mark those (and the MEDIA RADAR launch) once as R&D news. */
