@@ -8,8 +8,8 @@ export const seedFaq: { service?: string; q: L; a: L }[] = [
     q: { az: "Cyberpoint nə ilə məşğul olur?", en: "What does Cyberpoint do?", ru: "Чем занимается Cyberpoint?" },
     a: {
       az: "Cyberpoint Bakıda fəaliyyət göstərən kibertəhlükəsizlik şirkətidir. Şirkət fasiləsiz işləyən Təhlükəsizlik Əməliyyatları Mərkəzi (SOC), nüfuzetmə sınaqları, mənbə kodunun təhlükəsizlik baxımından təhlili, proaktiv və reaktiv kibertəhlükəsizlik tədqiqatı, audit, konsultasiya və maarifləndirmə xidmətləri göstərir, həmçinin aparıcı istehsalçıların kibertəhlükəsizlik məhsullarını tətbiq edir.",
-      en: "Cyberpoint is a cybersecurity company based in Baku. It provides a 24/7 Security Operations Center (SOC), penetration testing, secure code review, digital forensics, audits, consulting and security awareness training, and deploys cybersecurity products from leading vendors.",
-      ru: "Cyberpoint — компания в сфере кибербезопасности из Баку. Она предоставляет центр мониторинга безопасности (SOC) 24/7, тестирование на проникновение, анализ безопасности кода, цифровую криминалистику, аудит, консалтинг и обучение кибергигиене, а также внедряет продукты ведущих вендоров.",
+      en: "Cyberpoint is a cybersecurity company based in Baku. It provides a 24/7 Security Operations Center (SOC), penetration testing, secure code review, proactive and reactive cybersecurity investigation, audits, consulting and security awareness training, and deploys cybersecurity products from leading vendors.",
+      ru: "Cyberpoint — компания в сфере кибербезопасности из Баку. Она предоставляет центр мониторинга безопасности (SOC) 24/7, тестирование на проникновение, анализ безопасности кода, проактивное и реактивное исследование в сфере кибербезопасности, аудит, консалтинг и обучение кибергигиене, а также внедряет продукты ведущих вендоров.",
     },
   },
   {
@@ -52,8 +52,8 @@ export const seedFaq: { service?: string; q: L; a: L }[] = [
     q: { az: "Artıq baş vermiş kiberhücumu araşdıra bilərsiniz?", en: "Can you investigate a cyber attack that has already happened?", ru: "Можете ли вы расследовать уже произошедшую кибератаку?" },
     a: {
       az: "Bəli. Proaktiv və reaktiv kibertəhlükəsizlik tədqiqatı xidmətimiz çərçivəsində kompüter, telefon, yaddaş qurğuları, serverlər və bulud xidmətlərindən sübutları toplayıb təhlil edir, mövcud qeydlər əsasında hücumun ehtimal olunan mənbəyini və hadisələrin ardıcıllığını müəyyənləşdirir və detallı hesabat hazırlayırıq.",
-      en: "Yes. With our digital forensics service we collect and analyse evidence from computers, phones, storage, servers and cloud services, identify the source and every step of the attack, and deliver a detailed report.",
-      ru: "Да. В рамках цифровой криминалистики мы собираем и анализируем доказательства с компьютеров, телефонов, носителей, серверов и облачных сервисов, устанавливаем источник и каждый шаг атаки и готовим подробный отчёт.",
+      en: "Yes. With our proactive and reactive cybersecurity investigation service we collect and analyse evidence from computers, phones, storage, servers and cloud services, identify the source and every step of the attack, and deliver a detailed report.",
+      ru: "Да. В рамках проактивного и реактивного исследования в сфере кибербезопасности мы собираем и анализируем доказательства с компьютеров, телефонов, носителей, серверов и облачных сервисов, устанавливаем источник и каждый шаг атаки и готовим подробный отчёт.",
     },
   },
   {

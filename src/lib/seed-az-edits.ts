@@ -313,3 +313,108 @@ export function applyAzEditsV2Once(db: DatabaseSync) {
     throw e;
   }
 }
+
+/** Follow-up (December 2026): the same rename in English and Russian, and the new short description in all languages. */
+const FORENSICS_EDITS: [string, string][] = [
+  [
+    "Digital forensics is the investigation of cybersecurity incidents. We investigate attacks and security breaches in your organisation and establish the causes of data loss.",
+    "Proactive and reactive cybersecurity investigation (Digital Forensics) is the proper collection and analysis of information on the sources of cyber threats, cyberattacks and cyber incidents, the reasons they arise and occur, the tools and techniques used, their scope and consequences, for the early detection and prevention of cyber threats and the investigation of cyberattacks and cyber incidents. Within this service we investigate attacks and security breaches in your organisation and establish the causes of data loss."
+  ],
+  [
+    "Цифровая криминалистика (Digital Forensics) — расследование инцидентов кибербезопасности. Мы расследуем атаки и нарушения безопасности в вашей организации и выясняем причины утечек данных.",
+    "Проактивное и реактивное исследование в сфере кибербезопасности (Digital Forensics) — сбор и анализ в установленном порядке сведений об источниках киберугроз, кибератак и киберинцидентов, причинах их возникновения и совершения, используемых средствах и методах, масштабах и последствиях в целях раннего выявления и предотвращения киберугроз, а также расследования кибератак и киберинцидентов. В рамках этой услуги мы расследуем атаки и нарушения безопасности в вашей организации и выясняем причины утечек данных."
+  ],
+  [
+    "Yes. With our digital forensics service",
+    "Yes. With our proactive and reactive cybersecurity investigation service"
+  ],
+  [
+    "secure code review, digital forensics, audits",
+    "secure code review, proactive and reactive cybersecurity investigation, audits"
+  ],
+  [
+    "Да. В рамках цифровой криминалистики",
+    "Да. В рамках проактивного и реактивного исследования в сфере кибербезопасности"
+  ],
+  [
+    "анализ безопасности кода, цифровую криминалистику, аудит",
+    "анализ безопасности кода, проактивное и реактивное исследование в сфере кибербезопасности, аудит"
+  ],
+  [
+    "penetration testing, digital forensics, audit and",
+    "penetration testing, cybersecurity investigation, audit and"
+  ],
+  [
+    "тестирование на проникновение, цифровая криминалистика, аудит",
+    "тестирование на проникновение, исследование в сфере кибербезопасности, аудит"
+  ],
+  [
+    "from penetration testing to forensics.",
+    "from penetration testing to incident investigation."
+  ],
+  [
+    "от пентеста до криминалистики.",
+    "от пентеста до расследования киберинцидентов."
+  ]
+];
+const FORENSICS_EXACT: [string, string, string][] = [
+  [
+    "title_en",
+    "Digital forensics",
+    "Proactive and reactive cybersecurity investigation"
+  ],
+  [
+    "title_ru",
+    "Цифровая криминалистика",
+    "Проактивное и реактивное исследование в сфере кибербезопасности"
+  ],
+  [
+    "short_az",
+    "Kiberhücumların və məlumat itkilərinin araşdırılması",
+    "Kibertəhdidlərin erkən aşkarlanması və kiberinsidentlərin araşdırılması"
+  ],
+  [
+    "short_en",
+    "Investigating attacks and data breaches",
+    "Early detection of cyber threats and investigation of cyber incidents"
+  ],
+  [
+    "short_ru",
+    "Расследование атак и утечек данных",
+    "Раннее выявление киберугроз и расследование киберинцидентов"
+  ]
+];
+
+export function applyForensicsRenameOnce(db: DatabaseSync) {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'forensics_rename_2026_12'").get()) return;
+  const fix = (s: string) => FORENSICS_EDITS.reduce((t, [from, to]) => (t.includes(from) ? t.split(from).join(to) : t), s);
+  const deep = (v: unknown): unknown =>
+    typeof v === "string" ? fix(v) : Array.isArray(v) ? v.map(deep) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;
+  db.exec("BEGIN");
+  try {
+    // Only values still equal to the old default are replaced, so admin edits are kept.
+    for (const [col, from, to] of FORENSICS_EXACT) db.prepare(`UPDATE services SET ${col} = ? WHERE slug = 'digital-forensics' AND ${col} = ?`).run(to, from);
+    rewrite(db, "services", ["body_en", "body_ru"], fix);
+    rewrite(db, "faqs", ["answer_en", "answer_ru"], fix);
+    let textsChanged = false;
+    for (const r of db.prepare("SELECT rowid AS rid, value FROM texts WHERE locale IN ('en', 'ru')").all() as { rid: number; value: string }[]) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(r.value);
+      } catch {
+        continue;
+      }
+      const next = JSON.stringify(deep(parsed));
+      if (next !== JSON.stringify(parsed)) {
+        db.prepare("UPDATE texts SET value = ? WHERE rowid = ?").run(next, r.rid);
+        textsChanged = true;
+      }
+    }
+    if (textsChanged) db.prepare("INSERT INTO settings (key, value) VALUES ('texts_rev', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(String(Date.now()));
+    db.prepare("INSERT INTO settings (key, value) VALUES ('forensics_rename_2026_12', '1') ON CONFLICT(key) DO NOTHING").run();
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}

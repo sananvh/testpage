@@ -3,7 +3,7 @@ import type { Dictionary } from "./az";
 const en: Dictionary = {
   meta: {
     title: "Cyberpoint — Cybersecurity services and solutions",
-    description: "Cyberpoint: 24/7 SOC, penetration testing, digital forensics, audit and cybersecurity products from leading vendors. A trusted partner for the private and public sector.",
+    description: "Cyberpoint: 24/7 SOC, penetration testing, cybersecurity investigation, audit and cybersecurity products from leading vendors. A trusted partner for the private and public sector.",
   },
   nav: {
     faq: "FAQ", home: "Home", services: "Services", products: "Products", partners: "Partners", clients: "Clients",
@@ -55,7 +55,7 @@ const en: Dictionary = {
       advantages: [
         { icon: "steps", title: "Several steps ahead of threats", text: "We think like attackers and find weaknesses before they are exploited." },
         { icon: "badge", title: "Internationally certified team", text: "Specialists holding OSCP, OSWE, CEH, CompTIA Security+ and more." },
-        { icon: "layers", title: "Broad range of solutions", text: "One partner from audit to SOC, from penetration testing to forensics." },
+        { icon: "layers", title: "Broad range of solutions", text: "One partner from audit to SOC, from penetration testing to incident investigation." },
         { icon: "clock", title: "24/7 service and support", text: "Our Security Operations Center monitors your infrastructure around the clock." },
       ],
     },
