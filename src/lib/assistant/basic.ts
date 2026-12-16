@@ -28,7 +28,7 @@ const SERVICE_HINTS: Record<string, RegExp> = {
   "secure-code-review": /kod|code review|source code|кода/i,
   "security-awareness": /maarif|awareness|phishing|fişinq|обучен|фишинг/i,
   "attack-simulation": /red team|blue team|purple|simulyas|simulation|симуляц/i,
-  "digital-forensics": /istintaq|kriminalist|forensic|криминалист|расследов/i,
+  "digital-forensics": /istintaq|kriminalist|reaktiv|forensic|криминалист|расследов/i,
   "solution-implementation": /tətbiq|implement|внедрен/i,
   "security-audit": /audit|аудит/i,
   consulting: /konsultasiya|consult|консалт|консульт/i,

@@ -1,7 +1,7 @@
 const az = {
   meta: {
     title: "Cyberpoint — Kibertəhlükəsizlik xidmətləri və həlləri",
-    description: "Cyberpoint: 24/7 SOC, nüfuzetmə sınaqları, rəqəmsal kriminalistika, audit və aparıcı istehsalçıların kibertəhlükəsizlik məhsulları. Özəl və dövlət sektoru üçün etibarlı tərəfdaş.",
+    description: "Cyberpoint: 24/7 SOC, nüfuzetmə sınaqları, kibertəhlükəsizlik tədqiqatı, audit və aparıcı istehsalçıların kibertəhlükəsizlik məhsulları. Özəl və dövlət sektoru üçün etibarlı tərəfdaş.",
   },
   nav: {
     faq: "Tez-tez verilən suallar", home: "Ana səhifə", services: "Xidmətlər", products: "Məhsullar", partners: "Tərəfdaşlar", clients: "Müştərilər",
@@ -53,7 +53,7 @@ const az = {
       advantages: [
         { icon: "steps", title: "Təhdidlərdən bir neçə addım irəlidə", text: "Hücumçuların yararlana biləcəyi zəiflikləri qabaqcadan aşkarlayırıq." },
         { icon: "badge", title: "Beynəlxalq sertifikatlı heyət", text: "OSCP, OSWE, CEH, CompTIA Security+ və digər sertifikatlara malik mütəxəssislər." },
-        { icon: "layers", title: "Geniş həll spektri", text: "Auditdən SOC-a, nüfuzetmə sınağından rəqəmsal kriminalistikaya qədər vahid tərəfdaş." },
+        { icon: "layers", title: "Geniş həll spektri", text: "Auditdən SOC-a, nüfuzetmə sınağından kiberinsidentlərin araşdırılmasına qədər vahid tərəfdaş." },
         { icon: "clock", title: "24/7 xidmət və dəstək", text: "Təhlükəsizlik Əməliyyatları Mərkəzimiz infrastrukturunuzu fasiləsiz izləyir." },
       ],
     },

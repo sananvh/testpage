@@ -289,3 +289,27 @@ export function applyAzEditsOnce(db: DatabaseSync) {
     throw e;
   }
 }
+
+/** Follow-up (December 2026): the digital forensics service is presented as proactive and reactive cybersecurity research. */
+const AZ_EDITS_2: [string, string][] = [
+  ["Rəqəmsal kriminalistika (Digital Forensics) kiberinsidentlərin texniki araşdırılmasıdır.", "Proaktiv və reaktiv kibertəhlükəsizlik tədqiqatı (Digital Forensics) kibertəhdidlərin erkən aşkarlanması və qarşısının alınması, habelə kiberhücumların və kiberinsidentlərin araşdırılması məqsədilə onların mənbələri, yaranma və başvermə səbəbləri, istifadə olunan vasitə və üsullar, əhatə dairəsi və nəticələri barədə məlumatların müvafiq qaydada toplanması və təhlilidir."],
+  ["Rəqəmsal kriminalistika və kiberinsidentlərin texniki araşdırılması", "Proaktiv və reaktiv kibertəhlükəsizlik tədqiqatı"],
+  ["Bəli. Rəqəmsal kriminalistika xidmətimiz çərçivəsində", "Bəli. Proaktiv və reaktiv kibertəhlükəsizlik tədqiqatı xidmətimiz çərçivəsində"],
+  ["kibertəhlükəsizlik şirkətidir. fasiləsiz işləyən Təhlükəsizlik Əməliyyatları Mərkəzi (SOC), nüfuzetmə sınaqları, mənbə kodunun təhlükəsizlik baxımından təhlili, rəqəmsal kriminalistika, audit,", "kibertəhlükəsizlik şirkətidir. Şirkət fasiləsiz işləyən Təhlükəsizlik Əməliyyatları Mərkəzi (SOC), nüfuzetmə sınaqları, mənbə kodunun təhlükəsizlik baxımından təhlili, proaktiv və reaktiv kibertəhlükəsizlik tədqiqatı, audit,"],
+  ["nüfuzetmə sınaqları, rəqəmsal kriminalistika, audit və", "nüfuzetmə sınaqları, kibertəhlükəsizlik tədqiqatı, audit və"],
+  ["nüfuzetmə sınağından rəqəmsal kriminalistikaya qədər", "nüfuzetmə sınağından kiberinsidentlərin araşdırılmasına qədər"],
+];
+
+export function applyAzEditsV2Once(db: DatabaseSync) {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'az_language_edits_2026_12_v2'").get()) return;
+  const fix = (s: string) => AZ_EDITS_2.reduce((t, [from, to]) => (t.includes(from) ? t.split(from).join(to) : t), s);
+  db.exec("BEGIN");
+  try {
+    for (const [table, cols] of AZ_COLUMNS) rewrite(db, table, cols, fix);
+    db.prepare("INSERT INTO settings (key, value) VALUES ('az_language_edits_2026_12_v2', '1') ON CONFLICT(key) DO NOTHING").run();
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}

@@ -283,4 +283,4 @@ export function ensureOwner(db: DatabaseSync) {
   db.prepare("INSERT INTO admin_audit (actor_email, action, target, detail) SELECT 'system', 'role_change', email, 'owner (no owner existed)' FROM users WHERE id = ?").run(pick.id);
 }
 
-export { applyAzEditsOnce } from "./seed-az-edits";
+export { applyAzEditsOnce, applyAzEditsV2Once } from "./seed-az-edits";

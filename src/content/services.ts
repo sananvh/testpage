@@ -46,7 +46,7 @@ export const services: Service[] = [
     slug: "digital-forensics",
     phase: "respond",
     icon: "search",
-    title: { az: "Rəqəmsal kriminalistika və kiberinsidentlərin texniki araşdırılması", en: "Digital forensics", ru: "Цифровая криминалистика" },
+    title: { az: "Proaktiv və reaktiv kibertəhlükəsizlik tədqiqatı", en: "Digital forensics", ru: "Цифровая криминалистика" },
     short: { az: "Kiberhücumların və məlumat itkilərinin araşdırılması", en: "Investigating attacks and data breaches", ru: "Расследование атак и утечек данных" },
   },
   {
