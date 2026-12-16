@@ -7,7 +7,8 @@
     "build": "NODE_OPTIONS=--disable-warning=ExperimentalWarning next build",
     "start": "NODE_OPTIONS=--disable-warning=ExperimentalWarning next start",
     "lint": "next lint",
-    "test:security": "node --disable-warning=ExperimentalWarning --experimental-strip-types --conditions=react-server --test tests/svg.test.mjs tests/security.test.mjs"
+    "test:security": "node --disable-warning=ExperimentalWarning --experimental-strip-types --conditions=react-server --test tests/svg.test.mjs tests/security.test.mjs",
+    "check:words": "node scripts/check-word-breaks.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.5.0",

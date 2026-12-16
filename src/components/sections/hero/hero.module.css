@@ -63,7 +63,6 @@
 .title {
   color: #fff;
   font-size: clamp(30px, min(8.2vw, 5.4vw + 12px), 80px);
-  hyphens: auto;
   overflow-wrap: break-word;
   line-height: 1.03;
   letter-spacing: -0.035em;

@@ -13,6 +13,11 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  container-type: inline-size;
+}
+/* The phase name sits in a narrow column: scale it with the column so a long word ("Qiymətləndirmə") is never split. */
+.phaseSide h2 {
+  font-size: min(clamp(30px, 3.8vw, 52px), 10.5cqi);
 }
 .phaseIndex {
   font-family: var(--font-mono);

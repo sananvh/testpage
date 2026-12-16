@@ -357,10 +357,12 @@ a.logoTile:hover,
   border-radius: var(--radius-lg);
   background: #0a5bd2;
   color: #fff;
+  container-type: inline-size;
 }
 .ctaPanel h2 {
   color: #fff;
-  font-size: clamp(24px, 2.6vw, 36px);
+  /* Shrinks on the narrowest phones so a long word ("Kibertəhlükəsizliyinizi") stays whole. */
+  font-size: min(clamp(24px, 2.6vw, 36px), 6cqi);
   letter-spacing: -0.02em;
 }
 .ctaPanel p {

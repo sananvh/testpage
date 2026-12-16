@@ -122,7 +122,9 @@ h3,
 h4 {
   font-family: var(--font-display);
   text-wrap: balance;
-  hyphens: auto;
+  /* Words are never split: no auto-hyphenation, and break-word only as a last resort against overflow.
+     Headings in narrow columns size themselves to fit their longest word instead (see .fitWords). */
+  hyphens: manual;
   overflow-wrap: break-word;
   margin: 0;
   color: var(--ink);
