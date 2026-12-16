@@ -66,7 +66,7 @@ export default async function ProductPage({ params }: P) {
       )}
       <section className="section">
         <div className="container">
-          <SectionHead title={t.common.allProducts} action={{ href: `/${locale}/products`, label: t.common.viewAll }} />
+          <SectionHead title={t.common.allProducts} action={{ href: `/${locale}/products`, label: t.common.viewAllProducts }} />
           <ul className={ui.grid3}>
             {related.map((r, i) => (
               <Reveal as="li" key={r.slug} delay={i * 0.08}>

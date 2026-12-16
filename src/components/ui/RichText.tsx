@@ -18,7 +18,16 @@ function linkify(text: string) {
 }
 
 export default function RichText({ text, className = "prose" }: { text: string; className?: string }) {
-  const blocks = text.replace(/\r/g, "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const blocks = text
+    .replace(/\r/g, "")
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean)
+    // A "## " heading takes only its own line; anything right under it is a block of its own.
+    .flatMap((b) => {
+      const nl = b.indexOf("\n");
+      return b.startsWith("## ") && nl > 0 ? [b.slice(0, nl), b.slice(nl + 1).trim()] : [b];
+    });
   return (
     <div className={className}>
       {blocks.map((block, i) => {

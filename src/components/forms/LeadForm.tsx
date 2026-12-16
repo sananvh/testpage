@@ -164,7 +164,7 @@ export default function LeadForm({ kind, t, locale, title, text, topics = [], in
           {t.message}
           {kind === "contact" ? " *" : ""}
         </span>
-        <textarea id={id("message")} name="message" rows={5} maxLength={4000} placeholder={t.messagePlaceholder} {...aria("message")} />
+        <textarea id={id("message")} name="message" rows={5} maxLength={4000} placeholder={kind === "career" ? t.careerMessagePlaceholder : t.messagePlaceholder} {...aria("message")} />
         {err("message")}
       </label>
 
@@ -172,7 +172,7 @@ export default function LeadForm({ kind, t, locale, title, text, topics = [], in
 
       <label className={s.consent} htmlFor={id("consent")}>
         <input id={id("consent")} type="checkbox" name="consent" value="yes" {...aria("consent")} />
-        <span>{t.consent}</span>
+        <span>{kind === "career" ? t.careerConsent : t.consent}</span>
       </label>
       {err("consent")}
 

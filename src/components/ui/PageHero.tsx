@@ -3,6 +3,7 @@ import { Reveal, RevealWords } from "../motion/Reveal";
 import { breadcrumbs } from "@/lib/schema";
 import JsonLd from "../seo/JsonLd";
 import s from "./ui.module.css";
+import { brandSafe } from "./brand";
 
 type Crumb = { label: string; href?: string };
 
@@ -33,7 +34,7 @@ export default function PageHero({
           <div className={s.pageHeroText}>
             {eyebrow && (
               <Reveal y={12}>
-                <p className="eyebrow">{eyebrow}</p>
+                <p className="eyebrow">{brandSafe(eyebrow)}</p>
               </Reveal>
             )}
             <h1 className="h1">

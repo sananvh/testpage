@@ -2,6 +2,7 @@ import { Link } from "../motion/ViewTransitions";
 import { Reveal, RevealWords } from "../motion/Reveal";
 import Icon from "../Icon";
 import s from "./ui.module.css";
+import { brandSafe } from "./brand";
 
 export default function SectionHead({
   eyebrow, title, lede, action, id, light,
@@ -18,7 +19,7 @@ export default function SectionHead({
       <div className={s.sectionHeadText}>
         {eyebrow && (
           <Reveal y={12}>
-            <p className="eyebrow">{eyebrow}</p>
+            <p className="eyebrow">{brandSafe(eyebrow)}</p>
           </Reveal>
         )}
         <h2 id={id} className="h2">

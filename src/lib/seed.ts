@@ -29,17 +29,17 @@ const clientSectors: Record<string, string> = {
 
 const productBodies: Record<string, { az: string; en: string; ru: string }> = {
   sast: {
-    az: "Statik tətbiq təhlükəsizliyi testi kodu işə salmadan, hazırlanma mərhələsində zəiflikləri tapır. CI/CD prosesinə inteqrasiya olunaraq tərtibatçılara düzəlişləri erkən etməyə imkan verir.",
+    az: "SAST vasitəsilə proqramı işə salmadan onun mənbə kodunu təhlil etmək və zəiflikləri hazırlanma mərhələsində tapmaq mümkündür. CI/CD prosesinə inteqrasiya olunaraq tərtibatçılara düzəlişləri erkən etməyə imkan verir.",
     en: "Static application security testing finds vulnerabilities in code without running it, during development. Integrated into CI/CD, it lets developers fix issues early, when they are cheapest to fix.",
     ru: "Статический анализ безопасности приложений находит уязвимости в коде без его запуска, ещё на этапе разработки. Интеграция в CI/CD позволяет исправлять проблемы на ранней стадии.",
   },
   dast: {
-    az: "Dinamik test işlək tətbiqi kənardan, hücumçu baxışından yoxlayır və konfiqurasiya, autentifikasiya və injection kimi zəiflikləri aşkarlayır.",
+    az: "Dinamik sınaq işlək tətbiqi kənardan, hücumçunun baxış bucağından yoxlayır; sazlama və autentifikasiya ilə bağlı qüsurları, eləcə də inyeksiya tipli zəiflikləri üzə çıxara bilər.",
     en: "Dynamic testing examines a running application from the outside, the way an attacker would, revealing configuration, authentication and injection flaws.",
     ru: "Динамическое тестирование проверяет работающее приложение снаружи, глазами атакующего, выявляя ошибки конфигурации, аутентификации и инъекции.",
   },
   waf: {
-    az: "Veb tətbiq firewall-u veb saytları və API-ləri SQL injection, XSS, bot hücumları və DDoS kimi təhdidlərdən qoruyur.",
+    az: "Veb tətbiqlər üçün təhlükəsizlik divarı (WAF) veb-saytları və API-ləri SQL injection, XSS, bot hücumları və DDoS kimi təhdidlərdən qoruyur.",
     en: "A web application firewall protects websites and APIs from threats such as SQL injection, XSS, bot attacks and DDoS.",
     ru: "Межсетевой экран для веб-приложений защищает сайты и API от SQL-инъекций, XSS, бот-атак и DDoS.",
   },
@@ -54,37 +54,37 @@ const productBodies: Record<string, { az: string; en: string; ru: string }> = {
     ru: "XDR объединяет телеметрию конечных точек, сети, облака и почты для обнаружения атак и реагирования на одной платформе.",
   },
   ngfw: {
-    az: "Yeni nəsil firewall tətbiq səviyyəsində nəzarət, müdaxilənin qarşısının alınması (IPS) və təhdid kəşfiyyatı ilə şəbəkə trafikini qoruyur.",
+    az: "Yeni nəsil şəbəkə təhlükəsizlik divarı (NGFW) tətbiq səviyyəsində nəzarət, müdaxilənin qarşısının alınması (IPS) və təhdid kəşfiyyatı ilə şəbəkə trafikini qoruyur.",
     en: "A next-generation firewall protects network traffic with application-level control, intrusion prevention (IPS) and threat intelligence.",
     ru: "Межсетевой экран нового поколения защищает трафик с помощью контроля приложений, предотвращения вторжений (IPS) и разведданных об угрозах.",
   },
   dns: {
-    az: "DNS təhlükəsizliyi zərərli domenlərə müraciətləri ad həlli mərhələsində bloklayır, fişinq və zərərli proqram əlaqələrinin qarşısını alır.",
+    az: "DNS mühafizəsi sorğuların emalı zamanı zərərli domenlərə müraciətləri bloklayır, fişinq və zərərli proqram əlaqələrinin qarşısını alır.",
     en: "DNS security blocks requests to malicious domains at the name-resolution stage, cutting off phishing and malware connections.",
     ru: "DNS-защита блокирует обращения к вредоносным доменам на этапе разрешения имён, пресекая фишинг и связь вредоносного ПО.",
   },
   pam: {
-    az: "PAM imtiyazlı hesablara girişi idarə edir, sessiyaları qeydə alır və parolları qoruyur, beləliklə ən kritik sistemlərə nəzarəti təmin edir.",
+    az: "PAM imtiyazlı hesablara girişi idarə edir, sessiyaları qeydə alır və parolları qoruyur. Beləliklə, mühüm sistemlərə girişə nəzarət güclənir.",
     en: "PAM manages access to privileged accounts, records sessions and vaults credentials, keeping control over your most critical systems.",
     ru: "PAM управляет доступом к привилегированным учётным записям, записывает сессии и хранит пароли, обеспечивая контроль над критичными системами.",
   },
   dlp: {
-    az: "DLP həssas məlumatların e-poçt, veb, USB və bulud kanalları ilə təşkilatdan kənara sızmasının qarşısını alır.",
+    az: "DLP elektron poçt, veb-saytlar, USB yaddaş qurğuları və bulud xidmətləri vasitəsilə həssas məlumatların təşkilatdan kənara sızmasının qarşısını almağa kömək edir.",
     en: "DLP prevents sensitive data from leaving the organisation through email, web, USB and cloud channels.",
     ru: "DLP предотвращает утечку конфиденциальных данных через почту, веб, USB и облачные каналы.",
   },
   siem: {
-    az: "SIEM bütün sistemlərdən logları toplayır, korrelyasiya edir və təhlükəsizlik hadisələrini real vaxtda aşkarlayır. SOC-un əsas alətidir.",
+    az: "SIEM müxtəlif sistemlərin hadisə qeydlərini toplayır, hadisələr arasındakı əlaqələri təhlil edir və təhlükəsizlik insidentlərini real vaxtda aşkarlayır. SOC-un əsas alətidir.",
     en: "SIEM collects and correlates logs from all systems and detects security events in real time. It is the core tool of a SOC.",
     ru: "SIEM собирает и коррелирует логи всех систем и выявляет события безопасности в реальном времени. Это основной инструмент SOC.",
   },
   soar: {
-    az: "SOAR təkrarlanan təhlükəsizlik əməliyyatlarını playbook-lar vasitəsilə avtomatlaşdırır və insidentlərə cavab müddətini qısaldır.",
+    az: "SOAR əvvəlcədən hazırlanmış ssenarilər üzrə təkrarlanan əməliyyatları avtomatlaşdırır və insidentlərə cavab müddətini qısaldır.",
     en: "SOAR automates repetitive security operations with playbooks and shortens incident response time.",
     ru: "SOAR автоматизирует рутинные операции безопасности с помощью плейбуков и сокращает время реагирования.",
   },
   ti: {
-    az: "Təhdid kəşfiyyatı aktual hücum göstəricilərini və hücumçu taktikalarını təqdim edərək müdafiəni proaktiv etməyə kömək edir.",
+    az: "Təhdid kəşfiyyatı aktual hücum göstəricilərini və hücumçu taktikalarını təqdim edir. Kibertəhdidlər barədə məlumatların təhlili riskləri erkən müəyyən etməyə və qabaqlayıcı tədbirlər görməyə kömək edir.",
     en: "Threat intelligence delivers current indicators of compromise and attacker tactics so your defense can be proactive.",
     ru: "Разведка угроз предоставляет актуальные индикаторы компрометации и тактики атакующих для проактивной защиты.",
   },
@@ -131,7 +131,7 @@ export function seedIfEmpty(db: DatabaseSync) {
     const settings: Record<string, string> = {
       phone: "+994 12 526 33 33",
       email: "info@cyberpoint.az",
-      hours: "7/24",
+      hours: "24/7",
       address_az: "Bakı şəhəri, Nizami rayonu, Heydər Əliyev prospekti 189 B",
       address_en: "189B Heydar Aliyev Ave, Nizami district, Baku, Azerbaijan",
       address_ru: "г. Баку, Низаминский район, проспект Гейдара Алиева 189 B",
@@ -282,3 +282,5 @@ export function ensureOwner(db: DatabaseSync) {
   db.prepare("UPDATE users SET role = 'owner' WHERE id = ?").run(pick.id);
   db.prepare("INSERT INTO admin_audit (actor_email, action, target, detail) SELECT 'system', 'role_change', email, 'owner (no owner existed)' FROM users WHERE id = ?").run(pick.id);
 }
+
+export { applyAzEditsOnce } from "./seed-az-edits";

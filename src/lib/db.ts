@@ -222,6 +222,7 @@ export function db(): DatabaseSync {
     seed.updateMediaRadarPressOnce(g.__cpdb);
     seed.initRndNewsOnce(g.__cpdb);
     seed.seedEvgaCvesOnce(g.__cpdb);
+    seed.applyAzEditsOnce(g.__cpdb);
     seed.ensureEnvAdmin(g.__cpdb);
     seed.ensureOwner(g.__cpdb);
   }

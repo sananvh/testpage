@@ -2,16 +2,16 @@ import type { Locale } from "@/i18n/config";
 
 // Draft policy covering the data this website collects. Have it reviewed by legal counsel before launch.
 export const privacy: Record<Locale, string> = {
-  az: `Bu siyasət Cyberpoint MMC-nin (“Cyberpoint”, “biz”) cyberpoint.az saytı vasitəsilə topladığı şəxsi məlumatların necə emal olunduğunu izah edir.
+  az: `Bu siyasət Cyberpoint MMC-nin (“Cyberpoint”, “biz”) cyberpoint.az saytı vasitəsilə topladığı fərdi məlumatların işlənilməsi qaydasını izah edir.
 
-## Hansı məlumatları toplayırıq
+## Hansı məlumatları toplayırıq?
 - Əlaqə və konsultasiya formalarında daxil etdiyiniz ad, e-poçt, telefon, şirkət və mesaj.
 - Karyera müraciətində göndərdiyiniz CV və əlaqə məlumatları.
-- Saytdakı AI köməkçi ilə yazışmalarınız (suallar və cavablar). Bu söhbətlər xidmət keyfiyyətini artırmaq üçün saxlanılır və cavabların hazırlanması üçün süni intellekt provayderimiz Anthropic-ə ötürülür. Köməkçiyə həssas şəxsi məlumat yazmayın.
-- Səsli rejimdə nitqiniz brauzerinizin nitq tanıma xidməti ilə mətnə çevrilir (məsələn, Chrome-da Google tərəfindən); bizə yalnız tanınmış mətn çatır.
+- Saytdakı süni intellekt köməkçisi ilə yazışmalarınız (suallar və cavablar). Bu yazışmalar xidmətin keyfiyyətini artırmaq üçün saxlanılır və cavabların hazırlanması üçün süni intellekt provayderimiz Anthropic-ə ötürülür. Köməkçiyə həssas şəxsi məlumat yazmayın.
+- Səsli rejimdə nitqiniz brauzerinizin nitq tanıma xidməti ilə mətnə çevrilir (məsələn, Chrome-da Google tərəfindən); bizə yalnız nitqdən əldə olunan mətn ötürülür.
 - Saytın işləməsi üçün zəruri texniki məlumatlar (IP ünvanı, brauzer növü) və seçdiyiniz dil və rejim (işıqlı/qaranlıq) kimi tənzimləmələr brauzerinizdə saxlanılır.
 
-## Məlumatlardan necə istifadə edirik
+## Məlumatlardan necə istifadə edirik?
 - Sorğunuzu cavablandırmaq və sizinlə əlaqə saxlamaq üçün.
 - Karyera müraciətlərini qiymətləndirmək üçün.
 - Saytın təhlükəsizliyini təmin etmək və sui-istifadənin qarşısını almaq üçün.
@@ -19,10 +19,10 @@ export const privacy: Record<Locale, string> = {
 Məlumatlarınızı satmırıq və marketinq məqsədilə üçüncü tərəflərə ötürmürük.
 
 ## Saxlama müddəti
-Sorğular cavablandırıldıqdan sonra 24 ayadək, karyera müraciətləri və AI köməkçi söhbətləri isə 12 ayadək saxlanılır, daha sonra silinir.
+Sorğular cavablandırıldıqdan sonra 24 ayadək, karyera müraciətləri və süni intellekt köməkçisi ilə yazışmalar isə 12 ayadək saxlanılır, daha sonra silinir.
 
 ## Hüquqlarınız
-Məlumatlarınıza çıxış, onların düzəldilməsi və ya silinməsini tələb etmək üçün info@cyberpoint.az ünvanına yazın.
+Fərdi məlumatlarınıza çıxış əldə etmək, onların düzəldilməsini və ya silinməsini tələb etmək üçün info@cyberpoint.az ünvanına yazın.
 
 ## Əlaqə
 Cyberpoint MMC, Bakı şəhəri, Nizami rayonu, Heydər Əliyev prospekti 189 B. E-poçt: info@cyberpoint.az`,

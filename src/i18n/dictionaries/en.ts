@@ -13,7 +13,7 @@ const en: Dictionary = {
     skip: "Skip to content", themeLight: "Light mode", themeDark: "Dark mode", company: "Company", menuGroups: { main: "Menu", services: "Services" },
   },
   common: {
-    learnMore: "Learn more", readMore: "Read", viewAll: "View all", allServices: "All services", allProducts: "All products",
+    learnMore: "Learn more", readMore: "Read", viewAll: "View all", viewAllPartners: "See all partners", viewAllClients: "See all clients", viewAllCerts: "See all certificates", viewAllProducts: "See all products", allServices: "All services", allProducts: "All products",
     allNews: "All news", back: "Back", related: "Other services", all: "All", other: "Other",
     phases: {
       assess: { label: "Assess", text: "Find weaknesses before attackers do" },
@@ -32,7 +32,7 @@ const en: Dictionary = {
     },
     stats: [
       { value: "24/7", label: "SOC monitoring and support" },
-      { value: "3", label: "official CVEs from our R&D" },
+      { value: "9", label: "official CVEs from our R&D" },
       { value: "27", label: "global technology partners" },
       { value: "35", label: "successfully delivered projects" },
     ],
@@ -181,6 +181,8 @@ const en: Dictionary = {
     messagePlaceholder: "Briefly describe your goals or security concerns",
     position: "Area of interest", positionPlaceholder: "E.g. SOC analyst, penetration tester", cv: "CV (PDF, DOC, DOCX, max 5 MB)",
     consent: "I agree to my data being processed to answer this request.",
+    careerMessagePlaceholder: "Briefly describe your experience and the role you are interested in.",
+    careerConsent: "I agree to my personal data being processed to assess my job application.",
     submit: "Send", sending: "Sending…", success: "Your request has been received. We will contact you shortly.",
     error: "Could not send. Please try again later or email info@cyberpoint.az.",
     required: "Please fill in this field", invalidEmail: "Enter a valid email address", fileType: "PDF, DOC or DOCX only (max 5 MB)",

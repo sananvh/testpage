@@ -6,6 +6,7 @@ import Icon from "../../Icon";
 import NetworkCanvas from "./NetworkCanvas";
 import SocPanel from "./SocPanel";
 import s from "./hero.module.css";
+import { brandSafe } from "../../ui/brand";
 
 export default function Hero({ locale, t }: { locale: Locale; t: Dictionary }) {
   const h = t.home.hero;
@@ -18,7 +19,7 @@ export default function Hero({ locale, t }: { locale: Locale; t: Dictionary }) {
             <Reveal y={12}>
               <span className={s.eyebrow}>
                 <span className="pulse" aria-hidden="true" />
-                {h.eyebrow}
+                {brandSafe(h.eyebrow)}
               </span>
             </Reveal>
             <h1 id="hero-title" className={s.title}>

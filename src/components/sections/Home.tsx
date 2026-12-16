@@ -10,6 +10,7 @@ import Carousel from "../ui/Carousel";
 import { NewsCard, ProductCard, ServiceCard, ui } from "../ui/Cards";
 import LogoTile, { ThemedLogo } from "../ui/LogoTile";
 import SectionHead from "../ui/SectionHead";
+import { brandSafe } from "../ui/brand";
 import s from "./home.module.css";
 
 type L = { locale: Locale; t: Dictionary };
@@ -36,7 +37,7 @@ export function GlobalEvents({ locale, t }: L) {
       <div className="container">
         <div className={s.eventsHead}>
           <div>
-            <p className="eyebrow">{e.eyebrow}</p>
+            <p className="eyebrow">{brandSafe(e.eyebrow)}</p>
             <h2 id="events-title" className="h2">
               <RevealWords text={e.title} />
             </h2>
@@ -94,7 +95,7 @@ export function About({ locale, t }: L) {
       <div className={`container ${s.about}`}>
         <div className={s.aboutCopy}>
           <Reveal y={12}>
-            <p className="eyebrow">{a.eyebrow}</p>
+            <p className="eyebrow">{brandSafe(a.eyebrow)}</p>
           </Reveal>
           <h2 id="about-title" className="h2">
             <RevealWords text={a.title} />
@@ -179,7 +180,7 @@ export function Approach({ locale, t, cves }: L & { cves: Cve[] }) {
       <div className={`container ${s.approach}`}>
         <div>
           <Reveal y={12}>
-            <p className="eyebrow">{a.eyebrow}</p>
+            <p className="eyebrow">{brandSafe(a.eyebrow)}</p>
           </Reveal>
           <h2 id="approach-title" className={s.approachTitle}>
             Think <span className={s.red}>red</span>,<br />
@@ -203,7 +204,7 @@ export function Approach({ locale, t, cves }: L & { cves: Cve[] }) {
           </ol>
         </div>
         <Reveal delay={0.15} className={s.rnd}>
-          <p className={s.rndLabel}>{a.rndLabel}</p>
+          <p className={s.rndLabel}>{brandSafe(a.rndLabel)}</p>
           <p className={s.rndValue}>{a.rndValue}</p>
           <p className={s.rndText}>{a.rndText}</p>
           <ul className={s.cves}>
@@ -240,7 +241,7 @@ export function PartnersSection({ locale, t, partners }: L & { partners: Partner
   return (
     <section className="section bg-2" aria-labelledby="partners-title">
       <div className="container">
-        <SectionHead id="partners-title" eyebrow={h.eyebrow} title={h.title} lede={h.lede} action={{ href: `/${locale}/partners`, label: t.common.viewAll }} />
+        <SectionHead id="partners-title" eyebrow={h.eyebrow} title={h.title} lede={h.lede} action={{ href: `/${locale}/partners`, label: t.common.viewAllPartners }} />
         <ul className={ui.logoGrid}>
           {partners.slice(0, 12).map((p, i) => (
             <Reveal as="li" key={p.id} delay={(i % 6) * 0.05}>
@@ -258,7 +259,7 @@ export function ClientsSection({ locale, t, clients }: L & { clients: Client[] }
   return (
     <section className="section" aria-labelledby="clients-title">
       <div className="container">
-        <SectionHead id="clients-title" eyebrow={h.eyebrow} title={h.title} lede={h.lede} action={{ href: `/${locale}/clients`, label: t.common.viewAll }} />
+        <SectionHead id="clients-title" eyebrow={h.eyebrow} title={h.title} lede={h.lede} action={{ href: `/${locale}/clients`, label: t.common.viewAllClients }} />
         <ul className={ui.logoGrid}>
           {clients.map((c, i) => (
             <Reveal as="li" key={c.id} delay={(i % 6) * 0.05}>
@@ -278,7 +279,7 @@ export function CertificatesSection({ locale, t, certificates }: L & { certifica
   return (
     <section className="section bg-2" aria-labelledby="certs-title">
       <div className="container">
-        <SectionHead id="certs-title" eyebrow={h.eyebrow} title={h.title} lede={h.lede} action={{ href: `/${locale}/certificates`, label: t.common.viewAll }} />
+        <SectionHead id="certs-title" eyebrow={h.eyebrow} title={h.title} lede={h.lede} action={{ href: `/${locale}/certificates`, label: t.common.viewAllCerts }} />
         <div className={s.certs}>
           <ul className={s.certCompany}>
             {company.map((c) => (

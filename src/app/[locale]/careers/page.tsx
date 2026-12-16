@@ -9,6 +9,7 @@ import Icon from "@/components/Icon";
 import LeadForm from "@/components/forms/LeadForm";
 import { Reveal } from "@/components/motion/Reveal";
 import s from "../pages.module.css";
+import { brandSafe } from "@/components/ui/brand";
 
 export async function generateMetadata({ params }: LocaleParams) {
   const { locale } = await params;
@@ -43,7 +44,7 @@ export default async function CareersPage({ params }: LocaleParams) {
       <section className="section" id="apply">
         <div className={`container ${s.split}`}>
           <div>
-            <p className="eyebrow">{c.eyebrow}</p>
+            <p className="eyebrow">{brandSafe(c.eyebrow)}</p>
             <h2 className="h2" style={{ marginTop: 18 }}>
               {c.formTitle}
             </h2>

@@ -13,7 +13,7 @@ const ru: Dictionary = {
     skip: "Перейти к содержанию", themeLight: "Светлая тема", themeDark: "Тёмная тема", company: "Компания", menuGroups: { main: "Меню", services: "Услуги" },
   },
   common: {
-    learnMore: "Подробнее", readMore: "Читать", viewAll: "Смотреть все", allServices: "Все услуги", allProducts: "Все продукты",
+    learnMore: "Подробнее", readMore: "Читать", viewAll: "Смотреть все", viewAllPartners: "Все партнёры", viewAllClients: "Все клиенты", viewAllCerts: "Все сертификаты", viewAllProducts: "Все продукты", allServices: "Все услуги", allProducts: "Все продукты",
     allNews: "Все новости", back: "Назад", related: "Другие услуги", all: "Все", other: "Другое",
     phases: {
       assess: { label: "Оценка", text: "Находим уязвимости раньше атакующих" },
@@ -32,7 +32,7 @@ const ru: Dictionary = {
     },
     stats: [
       { value: "24/7", label: "мониторинг SOC и поддержка" },
-      { value: "3", label: "официальные CVE от нашей R&D" },
+      { value: "9", label: "официальные CVE от нашей R&D" },
       { value: "27", label: "глобальных технологических партнёров" },
       { value: "35", label: "успешно реализованных проектов" },
     ],
@@ -181,6 +181,8 @@ const ru: Dictionary = {
     messagePlaceholder: "Кратко опишите ваши цели или опасения в сфере безопасности",
     position: "Интересующее направление", positionPlaceholder: "Напр. аналитик SOC, пентестер", cv: "Резюме (PDF, DOC, DOCX, до 5 МБ)",
     consent: "Я согласен на обработку моих данных для ответа на запрос.",
+    careerMessagePlaceholder: "Кратко расскажите о своём опыте и интересующей вас должности.",
+    careerConsent: "Я согласен на обработку моих персональных данных для рассмотрения моей заявки на работу.",
     submit: "Отправить", sending: "Отправка…", success: "Ваша заявка получена. Мы скоро свяжемся с вами.",
     error: "Не удалось отправить. Попробуйте позже или напишите на info@cyberpoint.az.",
     required: "Заполните это поле", invalidEmail: "Введите корректный e-mail", fileType: "Только PDF, DOC или DOCX (до 5 МБ)",

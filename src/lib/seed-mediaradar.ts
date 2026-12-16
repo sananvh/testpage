@@ -14,12 +14,12 @@ export const mediaRadarProduct = {
     ru: "Мониторинг СМИ в реальном времени",
   } as L,
   description: {
-    az: "MEDIA RADAR xəbər saytlarını, Telegram, YouTube, Facebook və TikTok-u fasiləsiz izləyir, mətni təmizləyir, tonu və mövzunu müəyyən edir və sizə yalnız vacib olanı çatdırır.",
+    az: "MEDIA RADAR xəbər saytlarını, Telegram, YouTube, Facebook və TikTok-u fasiləsiz izləyir, reklamları və digər kənar elementləri ayırır, xəbərin mövzusunu və tonunu müəyyənləşdirir və sizə yalnız vacib olanı çatdırır.",
     en: "MEDIA RADAR watches news sites, Telegram, YouTube, Facebook and TikTok around the clock, cleans the text, detects tone and topic, and brings you only what matters.",
     ru: "MEDIA RADAR круглосуточно следит за новостными сайтами, Telegram, YouTube, Facebook и TikTok, очищает текст, определяет тональность и тему и приносит вам только важное.",
   } as L,
   features: {
-    az: "Xəbər saytları, Telegram, YouTube, Facebook və TikTok 7/24\nTon, mövzu və dil avtomatik müəyyən edilir\nXəbəri ilk kimin verdiyi və necə yayıldığı\nDərhal bildirişlər və gündəlik xülasə\nVideodan mətn və kampaniyaların aşkarlanması\niOS və Android tətbiqləri",
+    az: "Xəbər saytları, Telegram, YouTube, Facebook və TikTok 24/7\nTon, mövzu və dil avtomatik müəyyən edilir\nXəbərin ilk mənbəyinin və yayılma ardıcıllığının müəyyənləşdirilməsi\nDərhal bildirişlər və gündəlik xülasə\nVideolardakı nitqin mətnə çevrilməsi və həştəq kampaniyalarının aşkarlanması\niOS və Android tətbiqləri",
     en: "News sites, Telegram, YouTube, Facebook and TikTok, 24/7\nTone, topic and language detected automatically\nWho reported first and how the story spread\nInstant alerts and a daily digest\nVideo to text and campaign detection\niOS and Android apps",
     ru: "Новостные сайты, Telegram, YouTube, Facebook и TikTok 24/7\nТональность, тема и язык определяются автоматически\nКто опубликовал первым и как распространялась новость\nМгновенные уведомления и ежедневная сводка\nТекст из видео и выявление кампаний\nПриложения для iOS и Android",
   } as L,
@@ -37,9 +37,9 @@ export const mediaRadarNews = {
   body: {
     az: `Cyberpoint-in Tədqiqat və İnkişaf (R&D) Mərkəzi yeni Media Radar platformasını təqdim edib. Platforma xəbər saytlarını, Telegram, YouTube, Facebook və TikTok-u fasiləsiz izləyir. Bütün bu axından istifadəçiyə yalnız onun üçün vacib olan xəbərləri çatdırır.
 
-Sistem fərqli mənbələri davamlı olaraq oxuyur. YouTube və TikTok videolarındakı danışığı isə nitqi tanıma modeli ilə mətnə çevirir. Reklamlar, «abunə olun» çağırışları, sayt vidcetləri və emoji yığınları avtomatik silinir və geriyə yalnız xəbərin özü qalır. Bundan sonra platforma materialın dilini, kateqoriyasını və tonunu müəyyən edir. Müxtəlif mənbələrdə çıxan eyni hekayəni tanıyıb bir yerdə birləşdirir.
+Sistem müxtəlif mənbələrdə yayımlanan məlumatları fasiləsiz emal edir. YouTube və TikTok videolarındakı danışığı isə nitqi tanıma modeli ilə mətnə çevirir. Mətn emal edilərkən reklamlar, «abunə olun» çağırışları, sayt vidcetləri və artıq emojilər avtomatik çıxarılır və yalnız xəbərin özü qalır. Bundan sonra platforma materialın dilini, kateqoriyasını və tonunu müəyyən edir. Müxtəlif mənbələrdə yayımlanan eyni xəbərin versiyalarını da müəyyən edir və qruplaşdırır.
 
-Media Radar-ın əsas üstünlüklərindən biri xəbəri ilk kimin verdiyini və onun platformalar arasında necə yayıldığını dəqiqəbədəqiqə göstərməsidir. Platforma həmçinin heşteq kampaniyalarını aşkarlayır və hesabatlar hazırlayır.
+Media Radar-ın əsas üstünlüklərindən biri xəbəri ilk kimin verdiyini və onun platformalar arasında necə yayıldığını dəqiqəbədəqiqə göstərməsidir. Platforma həmçinin həştəq kampaniyalarını aşkarlayır və hesabatlar hazırlayır.
 
 İstifadəçinin mövzusuna uyğun xəbərlər dərhal bildiriş və ya gündəlik xülasə şəklində tətbiqə, telefona və e-poçta göndərilir. iOS və Android tətbiqləri bildirişi xəbər çıxdığı anda çatdırır.
 

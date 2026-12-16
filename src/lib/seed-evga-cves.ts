@@ -27,7 +27,7 @@ export const evgaCves: { id: string; cvss: string; impact: L }[] = [
     id: "CVE-2026-140078",
     cvss: "8.8",
     impact: {
-      az: "Giriş-çıxış (I/O) portlarına icazəsiz oxuma və yazma əməliyyatları vasitəsilə kompüterin aparat komponentlərinin işinə birbaşa müdaxilə etməyə imkan yaradan yüksək təhlükə səviyyəli zəiflik.",
+      az: "Giriş-çıxış (I/O) portlarından icazəsiz məlumat oxuma və portlara icazəsiz məlumat yazma əməliyyatları vasitəsilə kompüterin aparat komponentlərinin işinə birbaşa müdaxilə etməyə imkan yaradan yüksək təhlükə səviyyəli zəiflik.",
       en: "High-severity flaw: unauthorised reads and writes to I/O ports allow direct interference with the computer's hardware components.",
       ru: "Уязвимость высокого уровня опасности: несанкционированное чтение и запись в порты ввода-вывода (I/O) позволяют напрямую вмешиваться в работу аппаратных компонентов компьютера.",
     },
@@ -71,14 +71,14 @@ export const evgaNews = {
   date: "2026-12-15",
   image: "/news/6-new-cves.jpg",
   title: {
-    az: "Cyberpoint-dən kibertəhlükəsizlik sahəsində növbəti uğur: 6 yeni CVE!",
+    az: "Cyberpoint komandasının aşkarladığı altı zəifliyin hər birinə CVE identifikatoru verilib",
     en: "Another milestone for Cyberpoint: 6 new CVEs",
     ru: "Очередной успех Cyberpoint: 6 новых CVE",
   } as L,
   body: {
     az: `Cyberpoint-in Tədqiqat və İnkişaf (R&D) komandası proqram təminatının təhlükəsizliyi istiqamətində apardığı sistemli araşdırmalar çərçivəsində növbəti mühüm nəticələr əldə edib.
 
-Komandamız tərəfindən videokartların iş parametrlərinin idarə olunması, məhsuldarlığının optimallaşdırılması və monitorinqi üçün istifadə olunan EVGA Precision X1 proqram təminatının Windows əməliyyat sisteminin nüvə səviyyəsində işləyən drayverində (driver-x64.sys) altı fərqli təhlükəsizlik zəifliyi aşkar edilib.
+Komandamız EVGA Precision X1 proqramının Windows əməliyyat sisteminin nüvəsi səviyyəsində işləyən drayverində (driver-x64.sys) altı təhlükəsizlik zəifliyi aşkarlayıb. Proqram videokartların iş parametrlərini idarə etmək, məhsuldarlığını optimallaşdırmaq və izləmək üçün istifadə olunur.
 
 Aşkar edilmiş zəifliklərin hər birinə beynəlxalq CVE (Common Vulnerabilities and Exposures) sistemi çərçivəsində fərdi identifikator təyin edilib. Müvafiq CVE qeydlərində Cyberpoint-in əməkdaşı Raul Mansurov zəiflikləri aşkar edən tədqiqatçı kimi göstərilib.
 
