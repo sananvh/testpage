@@ -16,7 +16,11 @@ type Action =
   | { type: "consultation"; ok: boolean };
 type Msg = { id: string; role: "user" | "assistant"; text: string; chips?: string[]; error?: boolean };
 type VoiceState = "idle" | "listening" | "thinking" | "speaking";
-type Stored = { sessionId: string; messages: Msg[]; open: boolean; voice: boolean; muted: boolean };
+type Stored = { sessionId: string; messages: Msg[]; open: boolean; voice: boolean; muted: boolean; mode?: "ai" | "basic" | null };
+/** Chips are stored as dictionary keys so they follow the language when the site switches. */
+const CHIP_KEYS = ["navigated", "themeChanged", "languageChanged", "consultationSent"] as const;
+type ChipKey = (typeof CHIP_KEYS)[number];
+const isChipKey = (c: string): c is ChipKey => (CHIP_KEYS as readonly string[]).includes(c);
 
 // Minimal Web Speech API typings (not in lib.dom for all browsers)
 type SpeechRecognitionResultLike = { isFinal: boolean; 0: { transcript: string } };
@@ -133,12 +137,13 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
       setOpen(st.open);
       setVoice(st.voice);
       setMuted(st.muted);
+      setMode(st.mode ?? null);
     }
     setReady(true);
   }, []);
   useEffect(() => {
-    if (ready) save({ sessionId: session.current, messages: messages.slice(-60), open, voice, muted });
-  }, [ready, messages, open, voice, muted]);
+    if (ready) save({ sessionId: session.current, messages: messages.slice(-60), open, voice, muted, mode });
+  }, [ready, messages, open, voice, muted, mode]);
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
@@ -237,19 +242,19 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
 
   /* ---------------- Actions ---------------- */
   const doAction = useCallback(
-    (a: Action): string => {
+    (a: Action): ChipKey => {
       if (a.type === "navigate") {
         if (a.path !== pathname) navigate(a.path);
-        return t.navigated;
+        return "navigated";
       }
       if (a.type === "theme") {
         applyTheme(a.theme);
-        return t.themeChanged;
+        return "themeChanged";
       }
-      if (a.type === "language") return t.languageChanged;
-      return t.consultationSent;
+      if (a.type === "language") return "languageChanged";
+      return "consultationSent";
     },
-    [navigate, pathname, t],
+    [navigate, pathname],
   );
 
   /* ---------------- Send ---------------- */
@@ -269,6 +274,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
 
       let full = "";
       let pendingLocale: Locale | null = null;
+      let openedPath: string | null = null;
       const patch = (fn: (m: Msg) => Msg) => setMessages((list) => list.map((m) => (m.id === reply.id ? fn(m) : m)));
 
       try {
@@ -298,6 +304,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
             } else if (ev.type === "action") {
               const a = ev.action as Action;
               if (a.type === "language") pendingLocale = a.locale;
+              if (a.type === "navigate") openedPath = a.path;
               const label = doAction(a);
               patch((m) => ({ ...m, chips: [...(m.chips ?? []), label] }));
             } else if (ev.type === "session" && typeof ev.sessionId === "string") {
@@ -321,7 +328,9 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
       const switchLanguage = () => {
         if (!pendingLocale) return;
         localeRef.current = pendingLocale;
-        navigate(window.location.pathname.replace(/^\/(az|en|ru)(?=\/|$)/, `/${pendingLocale}`));
+        // A page opened in this reply already carries the new language; otherwise switch the current page.
+        const target = (openedPath ?? window.location.pathname).replace(/^\/(az|en|ru)(?=\/|$)/, `/${pendingLocale}`);
+        if (target !== openedPath) navigate(target);
       };
       if (voiceRef.current && full) {
         speak(full, () => {
@@ -459,7 +468,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
                       <span className={s.chips}>
                         {m.chips.map((c, i) => (
                           <span key={i} className={s.chip}>
-                            ✓ {c}
+                            ✓ {isChipKey(c) ? t[c] : c}
                           </span>
                         ))}
                       </span>

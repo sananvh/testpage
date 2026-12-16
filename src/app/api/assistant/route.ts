@@ -3,6 +3,7 @@ import { locales, type Locale } from "@/i18n/config";
 import { clientIp, rateLimit, readBody } from "@/lib/security";
 import { get, run } from "@/lib/db";
 import { basicReply } from "@/lib/assistant/basic";
+import { detectLocale } from "@/lib/assistant/language";
 import { buildKnowledge } from "@/lib/assistant/knowledge";
 import { runTool, systemPrompt, TOOLS, type AssistantAction } from "@/lib/assistant/tools";
 import { chatCookie, chatToken, ownerHash, sameOwner } from "@/lib/assistant/session";
@@ -191,7 +192,8 @@ export async function POST(request: Request) {
       try {
         if (!allowed) return emit({ type: "error", code: "rate_limited" });
         if (!input) return emit({ type: "error", code: "bad_request" });
-        const { locale, message } = input;
+        const { message } = input;
+        let { locale } = input;
         let { sessionId } = input;
         const loaded = loadHistory(sessionId, owner);
         if (!loaded.owned) {
@@ -208,6 +210,12 @@ export async function POST(request: Request) {
         let mode: "ai" | "basic" = "basic";
         let reply = "";
         let consultation = false;
+        // Answer in the language the visitor writes in, and move the site to that language.
+        const written = detectLocale(message);
+        if (written && written !== locale) {
+          emit({ type: "action", action: { type: "language", locale: written } });
+          locale = written;
+        }
         let finalLocale = locale;
 
         if (aiEnabled() && takeAiBudget()) {
