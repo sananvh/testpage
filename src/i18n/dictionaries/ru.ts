@@ -189,8 +189,8 @@ const ru: Dictionary = {
     tooMany: "Слишком много запросов. Попробуйте через несколько минут.",
   },
   assistant: {
-    launcher: "Открыть AI-ассистента", title: "Cyberpoint AI", online: "Онлайн · AZ / EN / RU", basic: "Базовый режим",
-    greeting: "Здравствуйте! Я AI-ассистент Cyberpoint. Спросите о наших услугах или скажите, какую страницу открыть.",
+    launcher: "Открыть чат с Sibel, AI-ассистентом Cyberpoint", title: "Sibel", online: "Онлайн · AZ / EN / RU", basic: "Базовый режим",
+    greeting: "Здравствуйте! Я Sibel, AI-ассистент Cyberpoint. Спросите о наших услугах или скажите, какую страницу открыть.",
     suggestions: ["Какие у вас услуги?", "Что такое пентест?", "Хочу консультацию", "Тёмная тема"],
     placeholder: "Напишите вопрос…", send: "Отправить", mic: "Голосовой ввод", voiceMode: "Голосовой режим", voiceExit: "Выйти из голосового режима",
     reset: "Новый чат", close: "Закрыть", listening: "Слушаю…", thinking: "Думаю…", speaking: "Говорю…",

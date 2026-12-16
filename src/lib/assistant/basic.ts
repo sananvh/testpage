@@ -40,7 +40,8 @@ const T = {
     theme: (d: boolean) => (d ? "Qaranlıq rejimə keçdim." : "İşıqlı rejimə keçdim."),
     lang: "Dili dəyişdim.",
     contact: (s: ReturnType<typeof getSettings>) => `Bizimlə ${s.phone} nömrəsi və ${s.email} ünvanı ilə əlaqə saxlaya bilərsiniz. Ünvan: ${s.address}. İş rejimi: ${s.hours}.`,
-    greeting: "Salam! Cyberpoint-in xidmətləri, məhsulları, tədqiqatları və digər bölmələri barədə soruşa bilərsiniz.",
+    thanks: "Dəyməz! Başqa sualınız olsa, buradayam.",
+    greeting: "Salam! Mən Sibel, Cyberpoint-in süni intellekt köməkçisiyəm. Şirkətin xidmətləri, məhsulları, tədqiqatları və digər bölmələri barədə soruşa bilərsiniz.",
     outside: (s: ReturnType<typeof getSettings>) => `Bu barədə saytda məlumat yoxdur. Ətraflı məlumat üçün şirkətimizlə əlaqə saxlamağınızı tövsiyə edirik:\n- Telefon: ${s.phone}\n- E-poçt: ${s.email}\n- Ünvan: ${s.address}\n- İş rejimi: ${s.hours}\n\n“Əlaqə” səhifəsini açdım, oradakı formadan da bizə yaza bilərsiniz.`,
     consult: "Konsultasiya üçün əlaqə formasını açdım. Ad, e-poçt və ehtiyacınızı yazın, komandamız sizinlə əlaqə saxlayacaq.",
   },
@@ -49,7 +50,8 @@ const T = {
     theme: (d: boolean) => (d ? "Switched to dark mode." : "Switched to light mode."),
     lang: "Language switched.",
     contact: (s: ReturnType<typeof getSettings>) => `You can reach us at ${s.phone} or ${s.email}. Address: ${s.address}. We're available ${s.hours}.`,
-    greeting: "Hello! Ask me about Cyberpoint's services, products, research or any other section of the site.",
+    thanks: "You're welcome! I'm here if you have more questions.",
+    greeting: "Hello! I'm Sibel, Cyberpoint's AI assistant. Ask me about Cyberpoint's services, products, research or any other section of the site.",
     outside: (s: ReturnType<typeof getSettings>) => `That information isn't on our website. We recommend contacting the company directly:\n- Phone: ${s.phone}\n- Email: ${s.email}\n- Address: ${s.address}\n- Hours: ${s.hours}\n\nI've opened the Contact page, where you can also write to us using the form.`,
     consult: "I've opened the contact form. Leave your name, email and what you need, and our team will get back to you.",
   },
@@ -58,7 +60,8 @@ const T = {
     theme: (d: boolean) => (d ? "Включил тёмную тему." : "Включил светлую тему."),
     lang: "Язык переключён.",
     contact: (s: ReturnType<typeof getSettings>) => `Связаться с нами можно по телефону ${s.phone} или по почте ${s.email}. Адрес: ${s.address}. Режим работы: ${s.hours}.`,
-    greeting: "Здравствуйте! Спрашивайте об услугах, продуктах, исследованиях Cyberpoint и других разделах сайта.",
+    thanks: "Пожалуйста! Если появятся вопросы, я здесь.",
+    greeting: "Здравствуйте! Я Sibel, AI-ассистент Cyberpoint. Спрашивайте об услугах, продуктах, исследованиях Cyberpoint и других разделах сайта.",
     outside: (s: ReturnType<typeof getSettings>) => `Этой информации нет на нашем сайте. Рекомендуем связаться с компанией напрямую:\n- Телефон: ${s.phone}\n- E-mail: ${s.email}\n- Адрес: ${s.address}\n- Режим работы: ${s.hours}\n\nЯ открыл страницу «Контакты» — там можно также написать нам через форму.`,
     consult: "Открыл форму обратной связи. Укажите имя, e-mail и задачу, и наша команда свяжется с вами.",
   },
@@ -87,6 +90,9 @@ export function basicReply(text: string, locale: Locale): { text: string; action
   }
 
   const t = getDictionary(locale);
+
+  // Who am I
+  if (/sən kimsən|adın nədir|adın ne|who are you|your name|как тебя зовут|кто ты/iu.test(q)) return { text: T[locale].greeting, actions };
 
   // Consultation intent
   if (/konsultasiya al|sorğu|təklif|consultation|quote|contact me|получить консульт|заявк|коммерческ/.test(q)) {
@@ -138,7 +144,8 @@ export function basicReply(text: string, locale: Locale): { text: string; action
   if (replies.length) return { text: replies.join(" "), actions };
 
   // Greetings and thanks are not questions.
-  if (/^\s*(salam|sağ ?ol|təşəkkür|çox sağ|hello|hi|hey|thanks|thank you|good (morning|afternoon|evening)|привет|здравствуй|добрый|спасибо)\b/iu.test(q) && q.length < 40) {
+  if (/^\s*(sağ ?ol|təşəkkür|çox sağ|thanks|thank you|спасибо|благодар)/iu.test(q) && q.length < 40) return { text: T[locale].thanks, actions };
+  if (/^\s*(salam|hello|hi|hey|good (morning|afternoon|evening)|привет|здравствуй\p{L}*|добр\p{L}* \p{L}+)(?!\p{L})/iu.test(q) && q.length < 40) {
     return { text: T[locale].greeting, actions };
   }
 

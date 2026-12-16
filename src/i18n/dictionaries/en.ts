@@ -189,8 +189,8 @@ const en: Dictionary = {
     tooMany: "Too many requests. Please try again in a few minutes.",
   },
   assistant: {
-    launcher: "Open AI assistant", title: "Cyberpoint AI", online: "Online · AZ / EN / RU", basic: "Basic mode",
-    greeting: "Hi! I'm Cyberpoint's AI assistant. Ask about our services, or tell me which page to open.",
+    launcher: "Chat with Sibel, our AI assistant", title: "Sibel", online: "Online · AZ / EN / RU", basic: "Basic mode",
+    greeting: "Hi! I'm Sibel, Cyberpoint's AI assistant. Ask about our services, or tell me which page to open.",
     suggestions: ["What services do you offer?", "What is penetration testing?", "I'd like a consultation", "Dark mode"],
     placeholder: "Type your question…", send: "Send", mic: "Dictate", voiceMode: "Voice mode", voiceExit: "Exit voice mode",
     reset: "New chat", close: "Close", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking…",

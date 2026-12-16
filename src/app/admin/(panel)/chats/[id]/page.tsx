@@ -37,7 +37,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
               className="message"
               style={{ marginTop: 0, maxWidth: "75%", background: m.role === "user" ? "#e7f0ff" : "#fafbfe" }}
             >
-              <small style={{ display: "block", color: "var(--ink-3)", marginBottom: 4 }}>{m.role === "user" ? "Ziyarətçi" : "AI köməkçi"}</small>
+              <small style={{ display: "block", color: "var(--ink-3)", marginBottom: 4 }}>{m.role === "user" ? "Ziyarətçi" : "Sibel (AI köməkçi)"}</small>
               {m.text}
             </div>
           </div>

@@ -187,8 +187,8 @@ const az = {
     tooMany: "Çox sayda sorğu göndərildi. Bir neçə dəqiqə sonra yenidən cəhd edin.",
   },
   assistant: {
-    launcher: "Süni intellekt köməkçisi ilə söhbətə başlayın", title: "Cyberpoint AI", online: "Onlayn · AZ / EN / RU", basic: "Sadə rejim",
-    greeting: "Salam! Mən Cyberpoint-in süni intellekt köməkçisiyəm. Xidmətlərimiz barədə soruşun və ya deyin, lazım olan səhifəni açım.",
+    launcher: "Süni intellekt köməkçisi Sibel ilə söhbətə başlayın", title: "Sibel", online: "Onlayn · AZ / EN / RU", basic: "Sadə rejim",
+    greeting: "Salam! Mən Sibel, Cyberpoint-in süni intellekt köməkçisiyəm. Xidmətlərimiz barədə soruşun və ya deyin, lazım olan səhifəni açım.",
     suggestions: ["Hansı xidmətləriniz var?", "Pentest nədir?", "Konsultasiya istəyirəm", "Qaranlıq rejim"],
     placeholder: "Sualınızı yazın…", send: "Göndər", mic: "Səslə yaz", voiceMode: "Səsli rejim", voiceExit: "Səsli rejimdən çıx",
     reset: "Yeni söhbət", close: "Bağla", listening: "Dinləyirəm…", thinking: "Düşünürəm…", speaking: "Danışıram…",

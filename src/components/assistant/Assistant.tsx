@@ -390,7 +390,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
               <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z" />
               <path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" />
             </svg>
-            <span className={s.launcherLabel}>AI</span>
+            <span className={s.launcherLabel}>{t.title}</span>
           </motion.button>
         )}
       </AnimatePresence>
