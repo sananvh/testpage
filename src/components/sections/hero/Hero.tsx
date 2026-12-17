@@ -4,7 +4,7 @@ import { Link } from "../../motion/ViewTransitions";
 import { CountUp, Reveal, RevealWords } from "../../motion/Reveal";
 import Icon from "../../Icon";
 import NetworkCanvas from "./NetworkCanvas";
-import SocPanel from "./SocPanel";
+import OriginArt from "./OriginArt";
 import s from "./hero.module.css";
 import { brandSafe } from "../../ui/brand";
 
@@ -41,7 +41,7 @@ export default function Hero({ locale, t }: { locale: Locale; t: Dictionary }) {
             </Reveal>
           </div>
           <Reveal delay={0.4} y={48} className={s.panelWrap}>
-            <SocPanel t={t.soc} />
+            <OriginArt label={h.art} />
           </Reveal>
         </div>
         <dl className={s.stats}>

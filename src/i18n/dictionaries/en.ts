@@ -29,6 +29,7 @@ const en: Dictionary = {
       title: "A trusted cybersecurity partner that protects your business.",
       lede: "With internationally certified specialists, solutions built to global standards and round-the-clock monitoring, we protect critical infrastructure in the private and public sector.",
       primary: "Get a consultation", secondary: "Our services",
+      art: "A purple dot expands into particles that form a sphere, cube, shield, lock and infinity symbol, then returns to a dot. Click to pause or resume.",
     },
     stats: [
       { value: "24/7", label: "SOC monitoring and support" },
@@ -79,41 +80,6 @@ const en: Dictionary = {
     faq: { eyebrow: "FAQ", title: "Frequently asked questions" },
     news: { eyebrow: "In the media", title: "Latest news" },
     cta: { title: "Let’s keep your security one step ahead", text: "Tell us what you need and our specialists will propose the right solution.", button: "Contact us" },
-  },
-  soc: {
-    aria: "Cyberpoint SOC ecosystem: EDR, SIEM, SOAR and 24/7 analysts (illustration)", title: "Cyberpoint SOC ecosystem", live: "LIVE",
-    core: "SOC", analysts: "24/7 analysts",
-    sources: { laptops: "Laptops", servers: "Servers", email: "Email", network: "Network", cloud: "Cloud" },
-    systems: {
-      edr: { value: "85", label: "endpoints" },
-      siem: { value: "1,000+", label: "events / hour" },
-      soar: { value: "15 s", label: "automated response" },
-    },
-    actions: { isolate: "Isolate host", block: "Block IP", ticket: "Ticket + report" },
-    steps: { edr: "Detection", siem: "Correlation", soar: "Automated response", analyst: "Analyst review" },
-    edr: { host: "FIN-LT-042 · Finance dept.", suspicious: "suspicious", behaviourLabel: "Behaviour", behaviour: "Hidden PowerShell launched from a macro" },
-    siem: {
-      summary: "3 sources · 1 incident", risk: "RISK", proxy: "unknown domain", mail: "external attachment",
-      ruleTitle: "Phishing → initial access", ruleText: "Correlation rule fired; the incident was handed to SOAR.",
-    },
-    soar: {
-      playbook: "Playbook: phishing incident",
-      tasks: [
-        { text: "Isolate the host from the network", tool: "EDR" },
-        { text: "Block the domain and IP", tool: "NGFW · Proxy" },
-        { text: "Purge the email from all mailboxes", tool: "Email" },
-        { text: "Reset the account password", tool: "AD" },
-      ],
-    },
-    analyst: {
-      title: "Incident closed", text: "An analyst reviewed the automated steps, confirmed the incident and sent the client a report.",
-      metrics: [
-        { value: "30 s", label: "detection" },
-        { value: "15 s", label: "automated response" },
-        { value: "02:10", label: "fully closed" },
-      ],
-    },
-    severity: { crit: "CRIT", warn: "MED", ok: "LOW" },
   },
   pages: {
     about: {

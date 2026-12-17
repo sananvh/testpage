@@ -511,3 +511,18 @@ const VISION: [string, string, string][] = [
 export function applyVisionOnce(db: DatabaseSync) {
   replaceTextsOnce(db, "vision_2026_12_v2", VISION);
 }
+
+/** December 2026: the hero SOC panel was replaced by the Origin animation; its saved texts are no longer used. */
+export function removeSocPanelTextsOnce(db: DatabaseSync) {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'soc_panel_removed_2026_12'").get()) return;
+  db.exec("BEGIN");
+  try {
+    const n = db.prepare("DELETE FROM texts WHERE path = 'soc' OR path LIKE 'soc.%'").run().changes;
+    if (n) db.prepare("INSERT INTO settings (key, value) VALUES ('texts_rev', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(String(Date.now()));
+    db.prepare("INSERT INTO settings (key, value) VALUES ('soc_panel_removed_2026_12', '1') ON CONFLICT(key) DO NOTHING").run();
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}

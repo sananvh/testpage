@@ -27,6 +27,7 @@ const az = {
       title: "Biznesinizi qoruyan etibarlı kibertəhlükəsizlik tərəfdaşı.",
       lede: "Beynəlxalq sertifikatlı mütəxəssislərimiz müasir texnologiyalar vasitəsilə dövlət qurumlarının və özəl şirkətlərin kritik infrastrukturunu fasiləsiz izləyir və qoruyurlar.",
       primary: "Məsləhət alın", secondary: "Xidmətlərimiz",
+      art: "Bənövşəyi nöqtə hissəciklərə çevrilərək kürə, kub, qalxan, qıfıl və sonsuzluq simvolunu yaradır, sonra yenidən nöqtəyə qayıdır. Dayandırmaq və ya davam etdirmək üçün klikləyin.",
     },
     stats: [
       { value: "24/7", label: "SOC monitorinqi və dəstək" },
@@ -77,41 +78,6 @@ const az = {
     faq: { eyebrow: "FAQ", title: "Tez-tez verilən suallar" },
     news: { eyebrow: "Mediada biz", title: "Son xəbərlər" },
     cta: { title: "Kibertəhlükəsizliyinizi birlikdə gücləndirək", text: "Ehtiyaclarınız barədə bizə məlumat verin. Mütəxəssislərimiz sizə uyğun həll təklif edəcəklər.", button: "Bizimlə əlaqə" },
-  },
-  soc: {
-    aria: "Cyberpoint SOC ekosistemi: EDR, SIEM, SOAR və 24/7 analitiklər (illüstrasiya)", title: "Cyberpoint SOC ekosistemi", live: "CANLI",
-    core: "SOC", analysts: "24/7 analitiklər",
-    sources: { laptops: "Noutbuklar", servers: "Serverlər", email: "E-poçt", network: "Şəbəkə", cloud: "Bulud" },
-    systems: {
-      edr: { value: "85", label: "son nöqtə" },
-      siem: { value: "1000+", label: "hadisə / saat" },
-      soar: { value: "15 san", label: "avtomatik cavab" },
-    },
-    actions: { isolate: "Hostu təcrid et", block: "IP-ni blokla", ticket: "Tiket + hesabat" },
-    steps: { edr: "Aşkarlama", siem: "Korrelyasiya", soar: "Avtomatik cavab", analyst: "Analitik təsdiqi" },
-    edr: { host: "FIN-LT-042 · Maliyyə şöbəsi", suspicious: "şübhəli", behaviourLabel: "Davranış", behaviour: "Makrodan gizli PowerShell icrası" },
-    siem: {
-      summary: "3 mənbə · 1 insident", risk: "RİSK", proxy: "naməlum domen", mail: "xarici qoşma",
-      ruleTitle: "Fişinq → ilkin giriş", ruleText: "Korrelyasiya qaydası işə düşdü, insident SOAR-a ötürüldü.",
-    },
-    soar: {
-      playbook: "Playbook: fişinq insidenti",
-      tasks: [
-        { text: "Hostu şəbəkədən təcrid et", tool: "EDR" },
-        { text: "Domeni və IP-ni blokla", tool: "NGFW · Proxy" },
-        { text: "E-poçtu bütün qutulardan sil", tool: "E-poçt" },
-        { text: "Hesabın parolunu sıfırla", tool: "AD" },
-      ],
-    },
-    analyst: {
-      title: "İnsident bağlandı", text: "Analitik avtomatik addımları yoxladı, insidenti təsdiqlədi və müştəriyə hesabat göndərdi.",
-      metrics: [
-        { value: "30 san", label: "aşkarlama" },
-        { value: "15 san", label: "avtomatik cavab" },
-        { value: "02:10", label: "tam bağlanma" },
-      ],
-    },
-    severity: { crit: "KRİT", warn: "ORTA", ok: "AŞAĞI" },
   },
   pages: {
     about: {

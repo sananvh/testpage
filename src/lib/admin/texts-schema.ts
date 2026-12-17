@@ -17,7 +17,7 @@ const LOCALES: Locale[] = ["az", "en", "ru"];
 
 /* ---------- Groups (admin pages) ---------- */
 export const TEXT_GROUPS: { key: string; label: string; hint: string; roots: string[] }[] = [
-  { key: "home", label: "Ana səhifə", hint: "Hero, statistika, bloklar, SOC paneli", roots: ["home", "soc"] },
+  { key: "home", label: "Ana səhifə", hint: "Hero, statistika, bloklar", roots: ["home"] },
   { key: "about", label: "Haqqımızda", hint: "Səhifə mətni, üstünlüklər, missiya və dəyərlər", roots: ["pages.about"] },
   { key: "documents", label: "Kataloq və təqdimat", hint: "Kataloq və təqdimat səhifələri, Haqqımızda səhifəsindəki sənədlər bloku", roots: ["pages.catalog", "pages.presentation", "pages.docs"] },
   { key: "services", label: "Xidmətlər səhifəsi", hint: "Siyahı və xidmət səhifələrindəki ümumi yazılar", roots: ["pages.services", "pages.service"] },
@@ -41,7 +41,6 @@ const SECTION_TITLES: Record<string, string> = {
   home: "Ana səhifə: ümumi", "home.hero": "Əsas ekran (hero)", "home.events": "Qlobal tədbirlər bloku (hero altında)", "home.about": "“Biz kimik” bloku", "home.services": "Xidmətlər bloku",
   "home.products": "Məhsullar bloku", "home.approach": "“Yanaşmamız” bloku", "home.partners": "Tərəfdaşlar bloku", "home.clients": "Müştərilər bloku",
   "home.certificates": "Sertifikatlar bloku", "home.faq": "FAQ bloku", "home.news": "Xəbərlər bloku", "home.cta": "Səhifə sonundakı çağırış (CTA)",
-  soc: "SOC paneli (hero): başlıq", "soc.sources": "SOC paneli: mənbələr (xəritənin yuxarısı)", "soc.systems.edr": "SOC paneli: EDR göstəricisi", "soc.systems.siem": "SOC paneli: SIEM göstəricisi", "soc.systems.soar": "SOC paneli: SOAR göstəricisi", "soc.actions": "SOC paneli: cavab tədbirləri (xəritənin aşağısı)", "soc.steps": "SOC paneli: addımların adları", "soc.edr": "SOC paneli: EDR addımı", "soc.siem": "SOC paneli: SIEM addımı", "soc.soar": "SOC paneli: SOAR addımı", "soc.analyst": "SOC paneli: analitik addımı", "soc.severity": "SOC paneli: səviyyə adları",
   "pages.about": "Haqqımızda səhifəsi", "pages.services": "Xidmətlər: siyahı səhifəsi", "pages.service": "Xidmət səhifəsi (hər xidmət üçün ümumi)",
   "pages.products": "Məhsullar: siyahı səhifəsi", "pages.products.own": "Cyberpoint məhsulları bloku (Məhsullar və R&D səhifələri)", "pages.research.own": "R&D səhifəsi: məhsullar bloku", "pages.product": "Məhsul səhifəsi (hər kateqoriya üçün ümumi)", "pages.partners": "Tərəfdaşlar səhifəsi",
   "pages.clients": "Müştərilər səhifəsi", "pages.certificates": "Sertifikatlar səhifəsi", "pages.research": "Tədqiqat və inkişaf səhifəsi",
@@ -55,11 +54,11 @@ const SECTION_TITLES: Record<string, string> = {
 };
 const LIST_TITLES: Record<string, string> = {
   "home.stats": "Statistika zolağı (hero altında)", "home.events.items": "Qlobal tədbirlər (kartlar)", "home.about.advantages": "Üstünlük kartları", "home.approach.steps": "Yanaşma addımları",
-  "soc.soar.tasks": "SOAR playbook addımları", "soc.analyst.metrics": "Analitik addımı: göstəricilər", "pages.about.who": "“Bizi fərqləndirənlər” kartları", "pages.about.mvv": "Missiya, vizyon, dəyərlər kartları",
+  "pages.about.who": "“Bizi fərqləndirənlər” kartları", "pages.about.mvv": "Missiya, vizyon, dəyərlər kartları",
   "pages.careers.why": "“Niyə Cyberpoint” kartları", "assistant.suggestions": "Təklif olunan suallar (düymələr)",
 };
 const KEY_LABELS: Record<string, string> = {
-  suggestDark: "Tema düyməsi (işıqlı rejimdə göstərilir)", suggestLight: "Tema düyməsi (qaranlıq rejimdə göstərilir)", eyebrow: "Kiçik üst başlıq", title: "Başlıq", lede: "Giriş mətni", text: "Mətn", button: "Düymə", cta: "Düymə", primary: "Əsas düymə",
+  art: "Animasiyanın təsviri (ekran oxuyucuları üçün)", suggestDark: "Tema düyməsi (işıqlı rejimdə göstərilir)", suggestLight: "Tema düyməsi (qaranlıq rejimdə göstərilir)", eyebrow: "Kiçik üst başlıq", title: "Başlıq", lede: "Giriş mətni", text: "Mətn", button: "Düymə", cta: "Düymə", primary: "Əsas düymə",
   secondary: "İkinci düymə", accent: "Vurğulanan sətir", label: "Yazı", value: "Rəqəm / dəyər", icon: "İkon", key: "İkon", description: "Təsvir",
   trustLabel: "Tərəfdaş zolağının yazısı", badge: "Nişan (badge)", topic: "Forma mövzusu", more: "“Daha çox” linki", formTitle: "Forma başlığı",
   formText: "Forma mətni", whyTitle: "Kartlar bölməsinin başlığı", whoTitle: "Kartlar bölməsinin başlığı", mvvTitle: "Missiya bölməsinin başlığı",
@@ -76,18 +75,14 @@ const KEY_LABELS: Record<string, string> = {
 const human = (k: string) => KEY_LABELS[k] ?? k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());
 
 /* ---------- Schema builder ---------- */
-function itemFields(path: string, sample: unknown, list: unknown[]): { itemType: ListField["itemType"]; fields: ItemField[] } {
+function itemFields(sample: unknown, list: unknown[]): { itemType: ListField["itemType"]; fields: ItemField[] } {
   const longOf = (vals: unknown[]) => vals.some((v) => typeof v === "string" && v.length > 70);
   if (typeof sample === "string") return { itemType: "string", fields: [{ key: "v", label: "Mətn", shared: false, long: longOf(list) }] };
   if (Array.isArray(sample)) {
-    // tuples, e.g. SOC events: [severity, text]
+    // tuples: one text field per position
     return {
       itemType: "tuple",
-      fields: sample.map((_, i) =>
-        i === 0 && path === "soc.events"
-          ? { key: "0", label: "Səviyyə", shared: true, options: ["crit", "warn", "ok"], long: false }
-          : { key: String(i), label: "Mətn", shared: false, long: longOf(list.map((x) => (x as unknown[])[i])) },
-      ),
+      fields: sample.map((_, i) => ({ key: String(i), label: "Mətn", shared: false, long: longOf(list.map((x) => (x as unknown[])[i])) })),
     };
   }
   const keys = Object.keys(sample as object);
@@ -106,7 +101,7 @@ function walk(node: Record<string, unknown>, path: string, out: Section[]) {
   for (const [k, v] of Object.entries(node)) {
     const p = `${path}.${k}`;
     if (typeof v === "string") fields.push({ kind: "text", path: p, label: human(k), long: v.length > 70 });
-    else if (Array.isArray(v)) fields.push({ kind: "list", path: p, label: LIST_TITLES[p] ?? human(k), ...itemFields(p, v[0], v) });
+    else if (Array.isArray(v)) fields.push({ kind: "list", path: p, label: LIST_TITLES[p] ?? human(k), ...itemFields(v[0], v) });
     else if (v && typeof v === "object") nested.push([p, v as Record<string, unknown>]);
   }
   if (fields.length) out.push({ id: path.replace(/\./g, "-"), title: SECTION_TITLES[path] ?? path, fields });
