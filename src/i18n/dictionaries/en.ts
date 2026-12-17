@@ -118,7 +118,7 @@ const en: Dictionary = {
   pages: {
     about: {
       eyebrow: "About", title: "Your trusted partner in cybersecurity",
-      lede: "Cyberpoint is a professional, certified provider of cybersecurity services to critical infrastructure in the private and public sector.",
+      lede: "Cyberpoint was founded in Azerbaijan in 2022. Cyberpoint is one of the leading companies providing critical infrastructure protection services to government bodies and private organisations.",
       whoTitle: "What sets us apart",
       who: [
         { title: "World-class service", text: "We continuously improve our infrastructure and security controls to keep quality high." },

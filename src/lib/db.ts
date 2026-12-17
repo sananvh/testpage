@@ -225,6 +225,7 @@ export function db(): DatabaseSync {
     seed.applyAzEditsOnce(g.__cpdb);
     seed.applyAzEditsV2Once(g.__cpdb);
     seed.applyForensicsRenameOnce(g.__cpdb);
+    seed.applyAboutLedeOnce(g.__cpdb);
     seed.ensureEnvAdmin(g.__cpdb);
     seed.ensureOwner(g.__cpdb);
   }

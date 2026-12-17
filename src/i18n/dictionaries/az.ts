@@ -116,7 +116,7 @@ const az = {
   pages: {
     about: {
       eyebrow: "Haqqımızda", title: "Kibertəhlükəsizlikdə etibarlı tərəfdaşınız",
-      lede: "Cyberpoint dövlət qurumlarına və özəl şirkətlərə kritik infrastrukturun mühafizəsi üzrə xidmətlər göstərir.",
+      lede: "Cyberpoint 2022-ci ildə Azərbaycanda təsis edilmişdir. Cyberpoint dövlət qurumlarına və özəl təşkilatlara kritik infrastrukturun mühafizəsi üzrə xidmətlər göstərən aparıcı şirkətlərdən biridir.",
       whoTitle: "Bizi fərqləndirənlər",
       who: [
         { title: "Dünya standartlarında xidmət", text: "Keyfiyyəti qorumaq üçün infrastrukturumuzu və təhlükəsizlik mexanizmlərimizi daim təkmilləşdiririk." },

@@ -418,3 +418,53 @@ export function applyForensicsRenameOnce(db: DatabaseSync) {
     throw e;
   }
 }
+
+/** December 2026: new About page introduction (admin overrides of the old default are updated too). */
+const ABOUT_LEDE: [string, string, string][] = [
+  [
+    "az",
+    "Cyberpoint dövlət qurumlarına və özəl şirkətlərə kritik infrastrukturun mühafizəsi üzrə xidmətlər göstərir.",
+    "Cyberpoint 2022-ci ildə Azərbaycanda təsis edilmişdir. Cyberpoint dövlət qurumlarına və özəl təşkilatlara kritik infrastrukturun mühafizəsi üzrə xidmətlər göstərən aparıcı şirkətlərdən biridir."
+  ],
+  [
+    "en",
+    "Cyberpoint is a professional, certified provider of cybersecurity services to critical infrastructure in the private and public sector.",
+    "Cyberpoint was founded in Azerbaijan in 2022. Cyberpoint is one of the leading companies providing critical infrastructure protection services to government bodies and private organisations."
+  ],
+  [
+    "ru",
+    "Cyberpoint — профессиональный сертифицированный поставщик услуг кибербезопасности для критической инфраструктуры частного и государственного сектора.",
+    "Cyberpoint основана в Азербайджане в 2022 году. Cyberpoint — одна из ведущих компаний, оказывающих услуги по защите критической инфраструктуры государственным учреждениям и частным организациям."
+  ]
+];
+
+export function applyAboutLedeOnce(db: DatabaseSync) {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'about_lede_2026_12'").get()) return;
+  db.exec("BEGIN");
+  try {
+    let changed = false;
+    for (const [locale, from, to] of ABOUT_LEDE) {
+      const deep = (v: unknown): unknown =>
+        v === from ? to : Array.isArray(v) ? v.map(deep) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;
+      for (const r of db.prepare("SELECT rowid AS rid, value FROM texts WHERE locale = ?").all(locale) as { rid: number; value: string }[]) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(r.value);
+        } catch {
+          continue;
+        }
+        const next = JSON.stringify(deep(parsed));
+        if (next !== JSON.stringify(parsed)) {
+          db.prepare("UPDATE texts SET value = ? WHERE rowid = ?").run(next, r.rid);
+          changed = true;
+        }
+      }
+    }
+    if (changed) db.prepare("INSERT INTO settings (key, value) VALUES ('texts_rev', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(String(Date.now()));
+    db.prepare("INSERT INTO settings (key, value) VALUES ('about_lede_2026_12', '1') ON CONFLICT(key) DO NOTHING").run();
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}
