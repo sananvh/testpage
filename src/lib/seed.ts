@@ -8,6 +8,7 @@ import { seedNews } from "./seed-news";
 import { cves, cveImpacts } from "@/content/research";
 import { mediaRadarNews, mediaRadarProduct } from "./seed-mediaradar";
 import { evgaCves, evgaNews, evgaProduct } from "./seed-evga-cves";
+import { icltgNews } from "./seed-icltg";
 import { FAQ_SEED_VERSION, FAQ_V2_FROM, seedFaq } from "./seed-faq";
 import { seedServices } from "./seed-services";
 import { hashPasswordSync } from "./password";
@@ -262,6 +263,20 @@ export function seedEvgaCvesOnce(db: DatabaseSync) {
 }
 
 /** The R&D page used to show a fixed list of articles; mark those (and the MEDIA RADAR launch) once as R&D news. */
+/**
+ * ICLTG 2026 (Tashkent, 16 December 2026): the plenary lecture article with its photo gallery.
+ * Added once, also to existing databases; deleting it in the admin is respected.
+ */
+export function seedIcltgNewsOnce(db: DatabaseSync) {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'seed_icltg_2026'").get()) return;
+  const n = icltgNews;
+  if (!db.prepare("SELECT 1 FROM news WHERE slug = ?").get(n.slug)) {
+    db.prepare("INSERT INTO news (slug, date, image, title_az, title_en, title_ru, body_az, body_en, body_ru) VALUES (?,?,?,?,?,?,?,?,?)")
+      .run(n.slug, n.date, n.image, n.title.az, n.title.en, n.title.ru, n.body.az, n.body.en, n.body.ru);
+  }
+  db.prepare("INSERT INTO settings (key, value) VALUES ('seed_icltg_2026', '1') ON CONFLICT(key) DO NOTHING").run();
+}
+
 export function initRndNewsOnce(db: DatabaseSync) {
   if (db.prepare("SELECT 1 FROM settings WHERE key = 'news_rnd_init'").get()) return;
   db.prepare("UPDATE news SET rnd = 1 WHERE slug IN ('3-new-cves', 'rnd-center', 'mediaradar')").run();

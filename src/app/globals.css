@@ -519,6 +519,48 @@ html.lenis body {
   background: var(--accent);
   transform: rotate(45deg);
 }
+.prose-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: none;
+  margin-top: 2em !important;
+}
+.prose-gallery figure {
+  margin: 0;
+}
+.prose-gallery a {
+  display: block;
+  aspect-ratio: 3 / 2;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+.prose-gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.prose-gallery a:hover img,
+.prose-gallery a:focus-visible img {
+  transform: scale(1.03);
+}
+.prose-gallery figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+/* an odd number of photos: the first one runs full width */
+.prose-gallery figure:first-child:nth-last-child(2n + 1) {
+  grid-column: 1 / -1;
+}
+@media (max-width: 560px) {
+  .prose-gallery {
+    grid-template-columns: 1fr;
+  }
+}
 .prose a {
   color: var(--accent);
   text-decoration: underline;

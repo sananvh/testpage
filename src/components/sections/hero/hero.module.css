@@ -84,12 +84,20 @@
   display: grid;
   place-items: center;
 }
-/* Origin animation: square, fades out towards its edges so it melts into the hero background */
-.origin {
-  display: block;
+/* Origin animation: the box keeps the layout size; the canvas is drawn 30% larger around it
+   and fades out towards its edges so it melts into the hero background */
+.originBox {
+  position: relative;
   width: 100%;
   max-width: 620px;
   aspect-ratio: 1;
+}
+.origin {
+  position: absolute;
+  inset: -15%;
+  display: block;
+  width: 130%;
+  height: 130%;
   cursor: pointer;
   border-radius: 50%;
   -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);

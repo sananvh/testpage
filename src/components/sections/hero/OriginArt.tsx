@@ -90,14 +90,6 @@ export default function OriginArt({ label }: { label: string }) {
     let w = 0, h = 0, m = 0, dx = 0, dy = 0, time = 0, last = 0;
     let play = !reduced, visible = true, raf = 0;
 
-    const glow = (x: number, y: number, R: number, color: string) => {
-      const f = g.createRadialGradient(x, y, 0, x, y, R);
-      f.addColorStop(0, color);
-      f.addColorStop(1, "transparent");
-      g.fillStyle = f;
-      g.fillRect(x - R, y - R, 2 * R, 2 * R);
-    };
-
     const draw = (clock: number) => {
       const t = clock - 2.5, opening = clock < 12;
       let edge = Math.min(clock, LOOP - clock);
@@ -109,8 +101,6 @@ export default function OriginArt({ label }: { label: string }) {
       g.globalAlpha = 1;
       g.clearRect(-w / 2, -h / 2, w, h);
       g.globalCompositeOperation = "lighter";
-      glow(0, 0, m * 1.7, "#082460");
-      glow(0.52 * m, 0.42 * m, m, "#200843");
       const point = () => {
         if (dot <= 0) return;
         g.globalCompositeOperation = "source-over";
@@ -229,5 +219,9 @@ export default function OriginArt({ label }: { label: string }) {
     };
   }, []);
 
-  return <canvas ref={ref} className={s.origin} role="img" aria-label={label} tabIndex={0} />;
+  return (
+    <div className={s.originBox}>
+      <canvas ref={ref} className={s.origin} role="img" aria-label={label} tabIndex={0} />
+    </div>
+  );
 }
