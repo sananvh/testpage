@@ -59,7 +59,7 @@ const LIST_TITLES: Record<string, string> = {
   "pages.careers.why": "“Niyə Cyberpoint” kartları", "assistant.suggestions": "Təklif olunan suallar (düymələr)",
 };
 const KEY_LABELS: Record<string, string> = {
-  eyebrow: "Kiçik üst başlıq", title: "Başlıq", lede: "Giriş mətni", text: "Mətn", button: "Düymə", cta: "Düymə", primary: "Əsas düymə",
+  suggestDark: "Tema düyməsi (işıqlı rejimdə göstərilir)", suggestLight: "Tema düyməsi (qaranlıq rejimdə göstərilir)", eyebrow: "Kiçik üst başlıq", title: "Başlıq", lede: "Giriş mətni", text: "Mətn", button: "Düymə", cta: "Düymə", primary: "Əsas düymə",
   secondary: "İkinci düymə", accent: "Vurğulanan sətir", label: "Yazı", value: "Rəqəm / dəyər", icon: "İkon", key: "İkon", description: "Təsvir",
   trustLabel: "Tərəfdaş zolağının yazısı", badge: "Nişan (badge)", topic: "Forma mövzusu", more: "“Daha çox” linki", formTitle: "Forma başlığı",
   formText: "Forma mətni", whyTitle: "Kartlar bölməsinin başlığı", whoTitle: "Kartlar bölməsinin başlığı", mvvTitle: "Missiya bölməsinin başlığı",

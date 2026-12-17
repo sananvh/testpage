@@ -35,6 +35,9 @@ type Recognition = {
 type RecognitionCtor = new () => Recognition;
 
 const KEY = "cp-assistant";
+/** Theme suggestions: the chip offers the theme the site is not in. */
+const DARK_RE = /qaranlıq|dark|тёмн|темн/i;
+const LIGHT_RE = /işıqlı|light|светл/i;
 const LANG_TAG: Record<Locale, string> = { az: "az-AZ", en: "en-US", ru: "ru-RU" };
 const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -110,6 +113,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"ai" | "basic" | null>(null);
+  const [siteTheme, setSiteTheme] = useState<"light" | "dark">("light");
   const [voice, setVoice] = useState(false);
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
   const [interim, setInterim] = useState("");
@@ -156,6 +160,15 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
     if (!voice) window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 250);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, voice]);
+
+  // Follow the site theme (header toggle or the assistant itself)
+  useEffect(() => {
+    setSiteTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    const onTheme = (e: Event) => setSiteTheme((e as CustomEvent<"light" | "dark">).detail === "dark" ? "dark" : "light");
+    window.addEventListener("cp-theme", onTheme);
+    return () => window.removeEventListener("cp-theme", onTheme);
+  }, []);
+  const suggestions = t.suggestions.map((q) => (DARK_RE.test(q) || LIGHT_RE.test(q) ? (siteTheme === "dark" ? t.suggestLight : t.suggestDark) : q));
 
   /* ---------------- Speech ---------------- */
   const Recognizer = (): RecognitionCtor | null => {
@@ -483,7 +496,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
               )}
               {!messages.length && (
                 <div className={s.suggest}>
-                  {t.suggestions.map((q) => (
+                  {suggestions.map((q) => (
                     <button key={q} type="button" onClick={() => send(q)}>
                       {q}
                     </button>

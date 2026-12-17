@@ -58,14 +58,14 @@ const T = {
     consult: "I've opened the contact form. Leave your name, email and what you need, and our team will get back to you.",
   },
   ru: {
-    opened: (p: string) => `Открыл страницу «${p}».`,
-    theme: (d: boolean) => (d ? "Включил тёмную тему." : "Включил светлую тему."),
+    opened: (p: string) => `Открыла страницу «${p}».`,
+    theme: (d: boolean) => (d ? "Включила тёмную тему." : "Включила светлую тему."),
     lang: "Язык переключён.",
     contact: (s: ReturnType<typeof getSettings>) => `Связаться с нами можно по телефону ${s.phone} или по почте ${s.email}. Адрес: ${s.address}. Режим работы: ${s.hours}.`,
     thanks: "Пожалуйста! Если появятся вопросы, я здесь.",
     greeting: "Здравствуйте! Я Sibel, AI-ассистент Cyberpoint. Спрашивайте об услугах, продуктах, исследованиях Cyberpoint и других разделах сайта.",
     outside: (s: ReturnType<typeof getSettings>) => `Этой информации нет на нашем сайте. Рекомендуем связаться с компанией напрямую:\n- Телефон: ${s.phone}\n- E-mail: ${s.email}\n- Адрес: ${s.address}\n- Режим работы: ${s.hours}\n\nЯ открыла страницу «Контакты» — там можно также написать нам через форму.`,
-    consult: "Открыл форму обратной связи. Укажите имя, e-mail и задачу, и наша команда свяжется с вами.",
+    consult: "Открыла форму обратной связи. Укажите имя, e-mail и задачу, и наша команда свяжется с вами.",
   },
 } as const;
 

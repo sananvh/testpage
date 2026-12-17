@@ -208,6 +208,7 @@ const en: Dictionary = {
     launcher: "Chat with Sibel, our AI assistant", title: "Sibel", online: "Online · AZ / EN / RU", basic: "Basic mode",
     greeting: "Hi! I'm Sibel, Cyberpoint's AI assistant. Ask about our services, or tell me which page to open.",
     suggestions: ["What services do you offer?", "What is penetration testing?", "I'd like a consultation", "Dark mode"],
+    suggestDark: "Dark mode", suggestLight: "Light mode",
     placeholder: "Type your question…", send: "Send", mic: "Dictate", voiceMode: "Voice mode", voiceExit: "Exit voice mode",
     reset: "New chat", close: "Close", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking…",
     tapToSpeak: "Tap to speak", stop: "Stop", muted: "Mute voice", unmuted: "Unmute voice",
