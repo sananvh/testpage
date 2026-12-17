@@ -11,6 +11,9 @@ import s from "./footer.module.css";
 
 type Props = { locale: Locale; t: Dictionary; settings: Settings };
 
+/** Current year in Baku (UTC+4, no daylight saving), so the year turns at local midnight even though the server clock is UTC. */
+const bakuYear = () => new Date(Date.now() + 4 * 3600 * 1000).getUTCFullYear();
+
 export default function Footer({ locale, t, settings }: Props) {
   const href = (p = "") => `/${locale}${p}`;
   const nav = t.nav;
@@ -118,7 +121,7 @@ export default function Footer({ locale, t, settings }: Props) {
 
         <div className={s.bottom}>
           <span>
-            © {new Date().getFullYear()} Cyberpoint. {t.footer.rights}
+            © {bakuYear()} Cyberpoint. {t.footer.rights}
           </span>
           <Link href={href("/privacy")}>{nav.privacy}</Link>
         </div>
