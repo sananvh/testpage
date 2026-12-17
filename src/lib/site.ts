@@ -15,6 +15,8 @@ export function setSetting(key: string, value: string) {
 export const SEO_PAGES: { path: string; label: string; textsRoot: string }[] = [
   { path: "", label: "Ana səhifə", textsRoot: "meta" },
   { path: "/about", label: "Haqqımızda", textsRoot: "pages.about" },
+  { path: "/catalog", label: "Kataloq", textsRoot: "pages.catalog" },
+  { path: "/presentation", label: "Təqdimat", textsRoot: "pages.presentation" },
   { path: "/services", label: "Xidmətlər", textsRoot: "pages.services" },
   { path: "/products", label: "Məhsullar", textsRoot: "pages.products" },
   { path: "/partners", label: "Tərəfdaşlar", textsRoot: "pages.partners" },

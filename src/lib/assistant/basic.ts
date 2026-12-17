@@ -9,6 +9,8 @@ import type { AssistantAction } from "./tools";
  * in AZ / EN / RU and answers from site content. Used when ANTHROPIC_API_KEY is not configured.
  */
 const PAGES: [RegExp, string, keyof ReturnType<typeof getDictionary>["nav"]][] = [
+  [/kataloq|catalog|каталог|brochure|broşür|брошюр/i, "/catalog", "catalog"],
+  [/təqdimat|presentation|презентац/i, "/presentation", "presentation"],
   [/xidmət|service|услуг|сервис/i, "/services", "services"],
   [/məhsul|product|продукт|решени/i, "/products", "products"],
   [/tərəfdaş|vendor|partner|партн[её]р/i, "/partners", "partners"],

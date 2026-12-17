@@ -10,6 +10,8 @@ export const MENU_PAGES = [
   { key: "certificates", path: "/certificates", nav: "certificates" },
   { key: "faq", path: "/faq", nav: "faq" },
   { key: "careers", path: "/careers", nav: "careers" },
+  { key: "catalog", path: "/catalog", nav: "catalog" },
+  { key: "presentation", path: "/presentation", nav: "presentation" },
   { key: "contact", path: "/contact", nav: "contact" },
 ] as const;
 export type MenuKey = (typeof MENU_PAGES)[number]["key"];

@@ -1,0 +1,140 @@
+/* ---------- Document viewer (catalogue / presentation pages) ---------- */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 28px;
+}
+.meta {
+  color: var(--ink-3);
+  font-size: 14px;
+  font-family: var(--font-mono);
+}
+.langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.langs a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pages {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  gap: clamp(18px, 3vw, 36px);
+  max-width: 1200px;
+}
+.page {
+  margin: 0;
+}
+.page img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  background: var(--surface-2);
+}
+.page figcaption {
+  margin-top: 8px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.bottom {
+  display: flex;
+  justify-content: center;
+  padding: clamp(28px, 5vw, 56px) 0 0;
+}
+
+/* ---------- About page: documents with QR codes ---------- */
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 24px;
+}
+.card {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.cover {
+  display: block;
+  overflow: hidden;
+  background: #0b1036;
+  border-bottom: 1px solid var(--line);
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+.cover:hover img {
+  transform: scale(1.02);
+}
+.body {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  padding: clamp(20px, 2.4vw, 28px);
+  align-items: start;
+}
+.body h3 {
+  margin: 0 0 8px;
+}
+.body p {
+  margin: 0 0 18px;
+  color: var(--ink-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 128px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+.qr svg {
+  display: block;
+  width: 128px;
+  height: 128px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: #fff;
+}
+@media (max-width: 520px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+  .qr {
+    justify-self: start;
+    justify-items: start;
+    text-align: left;
+  }
+}

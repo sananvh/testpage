@@ -5,7 +5,7 @@ const az = {
   },
   nav: {
     faq: "Tez-tez verilən suallar", home: "Ana səhifə", services: "Xidmətlər", products: "Məhsullar", partners: "Tərəfdaşlar", clients: "Müştərilər",
-    certificates: "Sertifikatlar", research: "Tədqiqat (R&D)", researchNav: "Tədqiqat və inkişaf", news: "Xəbərlər", about: "Haqqımızda", careers: "Karyera",
+    certificates: "Sertifikatlar", research: "Tədqiqat (R&D)", researchNav: "Tədqiqat və inkişaf", news: "Xəbərlər", about: "Haqqımızda", careers: "Karyera", catalog: "Kataloq", presentation: "Təqdimat",
     contact: "Əlaqə", privacy: "Məxfilik siyasəti", menu: "Menyu", close: "Bağla", search: "Axtarış",
     searchPlaceholder: "Xidmət, məhsul və ya xəbər axtarın", cta: "Məsləhət alın", language: "Dil",
     skip: "Məzmuna keç", themeLight: "İşıqlı rejim", themeDark: "Qaranlıq rejim", company: "Şirkət", menuGroups: { main: "Menyu", services: "Xidmətlər" },
@@ -168,6 +168,22 @@ const az = {
       formTitle: "Açıq müraciət", formText: "Hazırda vakansiya elan etməmişik, lakin güclü mütəxəssisləri hər zaman gözləyirik. Gələcək iş imkanları üçün CV-nizi göndərə bilərsiniz.",
     },
     contact: { eyebrow: "Əlaqə", title: "Bizimlə əlaqə", lede: "Sualınız və ya yardıma ehtiyacınız varsa, bizə yazın. Mütəxəssislərimiz qısa zamanda sizinlə əlaqə saxlayacaq.", map: "Xəritədə aç", formTitle: "Bizə yazın" },
+    catalog: {
+      eyebrow: "Şirkət profili və xidmətlər", title: "Kataloq",
+      lede: "Cyberpoint-in şirkət profili, xidmətləri, texnoloji həlləri və təcrübəsi bir sənəddə. Kataloqu bu səhifədə vərəqləyə və ya PDF kimi yükləyə bilərsiniz.",
+    },
+    presentation: {
+      eyebrow: "Tərəfdaş təqdimatı", title: "Təqdimat",
+      lede: "Cyberpoint haqqında qısa təqdimat: kim olduğumuz, nə təklif etdiyimiz və bizi niyə seçirlər. Bu səhifədə baxın və ya PDF kimi yükləyin.",
+    },
+    docs: {
+      sectionEyebrow: "Sənədlər", sectionTitle: "Kataloq və təqdimat",
+      sectionLede: "Şirkətimiz haqqında ətraflı məlumatı kataloqda və təqdimatda tapa bilərsiniz. Keçid düyməsini klikləyin və ya QR kodu telefonunuzla oxudun.",
+      catalogText: "Şirkət profili, xidmətlər, texnoloji həllər və təcrübəmiz.",
+      presentationText: "Cyberpoint haqqında qısa tərəfdaş təqdimatı.",
+      view: "Bax", download: "PDF yüklə", page: "Səhifə", pages: "səhifə",
+      qr: "QR kodu oxudun", qrLabel: "QR kod: {title} səhifəsini açır", otherLanguages: "Digər dillərdə",
+    },
     privacy: { eyebrow: "Hüquqi", title: "Məxfilik siyasəti", updated: "Son yenilənmə: noyabr 2026" },
     search: { title: "Axtarış", results: "nəticə", empty: "Heç nə tapılmadı. Başqa söz yoxlayın.", hint: "Ən azı 2 simvol daxil edin.", kinds: { service: "Xidmət", product: "Məhsul", news: "Xəbər", partner: "Tərəfdaş", faq: "Sual-cavab" } },
     faq: { eyebrow: "FAQ", title: "Tez-tez verilən suallar", lede: "Xidmətlərimiz, sertifikatlarımız və əməkdaşlıq barədə ən çox soruşulan suallara qısa cavablar.", more: "Bütün suallar", ask: "Cavabı tapmadınız?", askText: "Bizə yazın və ya saytdakı süni intellekt köməkçisinə sual verin." },

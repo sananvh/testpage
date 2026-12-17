@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 const SITE = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || "https://cyberpoint.az").replace(/\/$/, "");
 const STATIC: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
-  ["", 1, "weekly"], ["/services", 0.9, "monthly"], ["/products", 0.8, "monthly"], ["/about", 0.8, "monthly"],
+  ["", 1, "weekly"], ["/services", 0.9, "monthly"], ["/products", 0.8, "monthly"], ["/about", 0.8, "monthly"], ["/catalog", 0.6, "monthly"], ["/presentation", 0.6, "monthly"],
   ["/partners", 0.7, "monthly"], ["/clients", 0.7, "monthly"], ["/certificates", 0.7, "monthly"], ["/research", 0.7, "monthly"],
   ["/faq", 0.7, "monthly"], ["/news", 0.8, "weekly"], ["/careers", 0.5, "monthly"], ["/contact", 0.8, "yearly"], ["/privacy", 0.2, "yearly"],
 ];

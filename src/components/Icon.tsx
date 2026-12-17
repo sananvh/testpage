@@ -93,6 +93,7 @@ const paths: Record<string, React.ReactNode> = {
     </>
   ),
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
   mission: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -140,4 +141,4 @@ export default function Icon({ name, className }: { name: string; className?: st
 }
 
 /** Icon names offered in the admin (texts editor selects). */
-export const ICON_NAMES = Object.keys(paths).filter((n) => !["arrow", "phone", "mail", "pin"].includes(n));
+export const ICON_NAMES = Object.keys(paths).filter((n) => !["arrow", "download", "phone", "mail", "pin"].includes(n));

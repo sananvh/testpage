@@ -9,6 +9,7 @@ import SectionHead from "@/components/ui/SectionHead";
 import Icon from "@/components/Icon";
 import { CountUp, Reveal } from "@/components/motion/Reveal";
 import { Approach, TrustMarquee } from "@/components/sections/Home";
+import DocsSection from "@/components/docs/DocsSection";
 import s from "../pages.module.css";
 
 export async function generateMetadata({ params }: LocaleParams) {
@@ -82,6 +83,7 @@ export default async function AboutPage({ params }: LocaleParams) {
           </ul>
         </div>
       </section>
+      <DocsSection locale={locale} t={t} />
       <TrustMarquee t={t} partners={getPartners()} />
       <div className="section-tight" />
     </>

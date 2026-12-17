@@ -7,7 +7,7 @@ import { getCertificates, getClients, getCves, getFaqs, getOwnProducts, getNews,
 export const STATIC_PAGES = [
   ["", "home"], ["/about", "about"], ["/services", "services"], ["/products", "products"], ["/partners", "partners"],
   ["/clients", "clients"], ["/certificates", "certificates"], ["/research", "research"], ["/news", "news"],
-  ["/faq", "faq"], ["/careers", "careers"], ["/contact", "contact"], ["/privacy", "privacy"],
+  ["/faq", "faq"], ["/careers", "careers"], ["/catalog", "catalog"], ["/presentation", "presentation"], ["/contact", "contact"], ["/privacy", "privacy"],
 ] as const;
 
 /** Every path the navigate tool accepts, without the locale prefix. */

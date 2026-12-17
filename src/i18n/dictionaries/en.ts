@@ -7,7 +7,7 @@ const en: Dictionary = {
   },
   nav: {
     faq: "FAQ", home: "Home", services: "Services", products: "Products", partners: "Partners", clients: "Clients",
-    certificates: "Certifications", research: "Research (R&D)", researchNav: "Research & Development", news: "News", about: "About", careers: "Careers",
+    certificates: "Certifications", research: "Research (R&D)", researchNav: "Research & Development", news: "News", about: "About", careers: "Careers", catalog: "Catalogue", presentation: "Presentation",
     contact: "Contact", privacy: "Privacy policy", menu: "Menu", close: "Close", search: "Search",
     searchPlaceholder: "Search services, products or news", cta: "Get a consultation", language: "Language",
     skip: "Skip to content", themeLight: "Light mode", themeDark: "Dark mode", company: "Company", menuGroups: { main: "Menu", services: "Services" },
@@ -170,6 +170,22 @@ const en: Dictionary = {
       formTitle: "Open application", formText: "There are no advertised vacancies right now, but we are always looking for strong specialists. Send us your CV.",
     },
     contact: { eyebrow: "Contact", title: "Contact us", lede: "If you have a question or need help, write to us. Our specialists will get back to you shortly.", map: "Open in maps", formTitle: "Write to us" },
+    catalog: {
+      eyebrow: "Company profile and services", title: "Catalogue",
+      lede: "Cyberpoint's company profile, services, technology solutions and experience in one document. Browse the catalogue on this page or download it as a PDF.",
+    },
+    presentation: {
+      eyebrow: "Partner presentation", title: "Presentation",
+      lede: "A short introduction to Cyberpoint: who we are, what we offer and why organisations choose us. View it on this page or download it as a PDF.",
+    },
+    docs: {
+      sectionEyebrow: "Documents", sectionTitle: "Catalogue and presentation",
+      sectionLede: "Find out more about our company in the catalogue and the presentation. Click the link or scan the QR code with your phone.",
+      catalogText: "Company profile, services, technology solutions and experience.",
+      presentationText: "A short partner presentation about Cyberpoint.",
+      view: "View", download: "Download PDF", page: "Page", pages: "pages",
+      qr: "Scan the QR code", qrLabel: "QR code: opens the {title} page", otherLanguages: "Other languages",
+    },
     privacy: { eyebrow: "Legal", title: "Privacy policy", updated: "Last updated: November 2026" },
     search: { title: "Search", results: "results", empty: "Nothing found. Try another word.", hint: "Enter at least 2 characters.", kinds: { service: "Service", product: "Product", news: "News", partner: "Partner", faq: "FAQ" } },
     faq: { eyebrow: "FAQ", title: "Frequently asked questions", lede: "Short answers to the most common questions about our services, certifications and working with us.", more: "All questions", ask: "Didn’t find your answer?", askText: "Write to us or ask the AI assistant on the site." },

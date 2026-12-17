@@ -19,7 +19,7 @@ export default function Footer({ locale, t, settings }: Props) {
     { label: nav.partners, path: "/partners" }, { label: nav.clients, path: "/clients" }, { label: nav.news, path: "/news" },
   ];
   const col2 = [
-    { label: nav.about, path: "/about" }, { label: nav.certificates, path: "/certificates" },
+    { label: nav.about, path: "/about" }, { label: nav.catalog, path: "/catalog" }, { label: nav.certificates, path: "/certificates" },
     { label: nav.research, path: "/research" }, { label: nav.faq, path: "/faq" }, { label: nav.careers, path: "/careers" }, { label: nav.contact, path: "/contact" },
   ];
 

@@ -19,6 +19,7 @@ const LOCALES: Locale[] = ["az", "en", "ru"];
 export const TEXT_GROUPS: { key: string; label: string; hint: string; roots: string[] }[] = [
   { key: "home", label: "Ana səhifə", hint: "Hero, statistika, bloklar, SOC paneli", roots: ["home", "soc"] },
   { key: "about", label: "Haqqımızda", hint: "Səhifə mətni, üstünlüklər, missiya və dəyərlər", roots: ["pages.about"] },
+  { key: "documents", label: "Kataloq və təqdimat", hint: "Kataloq və təqdimat səhifələri, Haqqımızda səhifəsindəki sənədlər bloku", roots: ["pages.catalog", "pages.presentation", "pages.docs"] },
   { key: "services", label: "Xidmətlər səhifəsi", hint: "Siyahı və xidmət səhifələrindəki ümumi yazılar", roots: ["pages.services", "pages.service"] },
   { key: "products", label: "Məhsullar səhifəsi", hint: "Siyahı və məhsul səhifələrindəki ümumi yazılar", roots: ["pages.products", "pages.product"] },
   { key: "partners", label: "Tərəfdaşlar və müştərilər", hint: "Hər iki səhifənin başlıq və mətnləri", roots: ["pages.partners", "pages.clients"] },
