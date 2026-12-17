@@ -130,7 +130,7 @@ const az = {
       mvvTitle: "Missiya, gələcəyə baxış və dəyərlər",
       mvv: [
         { key: "mission", title: "Missiya", text: "Müştərilərimizin təhlükəsiz və rahat iş mühitində qorunması üçün innovativ həlləri araşdırır və tətbiq edirik." },
-        { key: "vision", title: "Gələcəyə baxış", text: "İnnovasiya, sübut olunmuş standartlar və etibarlı xidmət vasitəsilə qlobal kibertəhlükəsizlik liderlərindən biri olmaq." },
+        { key: "vision", title: "Gələcəyə baxış", text: "İnnovasiya, keyfiyyət standartları və etibarlı xidmət vasitəsilə qlobal kibertəhlükəsizlik liderlərindən biri olmaq." },
         { key: "values", title: "Dəyərlər", text: "İnnovasiya, etibarlılıq və mükəmməllik hər bir əməkdaşlığımıza istiqamət verir." },
       ],
     },

@@ -474,25 +474,40 @@ export function applyAboutLedeOnce(db: DatabaseSync) {
   replaceTextsOnce(db, "about_lede_2026_12", ABOUT_LEDE);
 }
 
-/** December 2026: the vision reads "one of the global cybersecurity leaders". */
+/** December 2026: the vision reads "one of the global cybersecurity leaders ... quality standards" (older defaults and the interim wording). */
 const VISION: [string, string, string][] = [
   [
     "az",
     "İnnovasiya, sübut olunmuş standartlar və etibarlı xidmət vasitəsilə qlobal kibertəhlükəsizlik lideri olmaq.",
-    "İnnovasiya, sübut olunmuş standartlar və etibarlı xidmət vasitəsilə qlobal kibertəhlükəsizlik liderlərindən biri olmaq."
+    "İnnovasiya, keyfiyyət standartları və etibarlı xidmət vasitəsilə qlobal kibertəhlükəsizlik liderlərindən biri olmaq."
   ],
   [
     "en",
     "Become a global cybersecurity leader through innovation, proven standards and reliable service.",
-    "Become one of the global cybersecurity leaders through innovation, proven standards and reliable service."
+    "Become one of the global cybersecurity leaders through innovation, quality standards and reliable service."
   ],
   [
     "ru",
     "Стать глобальным лидером в кибербезопасности благодаря инновациям, проверенным стандартам и надёжному сервису.",
-    "Стать одним из глобальных лидеров в кибербезопасности благодаря инновациям, проверенным стандартам и надёжному сервису."
+    "Стать одним из глобальных лидеров в кибербезопасности благодаря инновациям, стандартам качества и надёжному сервису."
+  ],
+  [
+    "az",
+    "İnnovasiya, sübut olunmuş standartlar və etibarlı xidmət vasitəsilə qlobal kibertəhlükəsizlik liderlərindən biri olmaq.",
+    "İnnovasiya, keyfiyyət standartları və etibarlı xidmət vasitəsilə qlobal kibertəhlükəsizlik liderlərindən biri olmaq."
+  ],
+  [
+    "en",
+    "Become one of the global cybersecurity leaders through innovation, proven standards and reliable service.",
+    "Become one of the global cybersecurity leaders through innovation, quality standards and reliable service."
+  ],
+  [
+    "ru",
+    "Стать одним из глобальных лидеров в кибербезопасности благодаря инновациям, проверенным стандартам и надёжному сервису.",
+    "Стать одним из глобальных лидеров в кибербезопасности благодаря инновациям, стандартам качества и надёжному сервису."
   ]
 ];
 
 export function applyVisionOnce(db: DatabaseSync) {
-  replaceTextsOnce(db, "vision_2026_12", VISION);
+  replaceTextsOnce(db, "vision_2026_12_v2", VISION);
 }
