@@ -438,12 +438,13 @@ const ABOUT_LEDE: [string, string, string][] = [
   ]
 ];
 
-export function applyAboutLedeOnce(db: DatabaseSync) {
-  if (db.prepare("SELECT 1 FROM settings WHERE key = 'about_lede_2026_12'").get()) return;
+/** Replaces whole text values (default texts the admin saved unchanged) in the texts table, once per flag. */
+function replaceTextsOnce(db: DatabaseSync, flag: string, pairs: [string, string, string][]) {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = ?").get(flag)) return;
   db.exec("BEGIN");
   try {
     let changed = false;
-    for (const [locale, from, to] of ABOUT_LEDE) {
+    for (const [locale, from, to] of pairs) {
       const deep = (v: unknown): unknown =>
         v === from ? to : Array.isArray(v) ? v.map(deep) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;
       for (const r of db.prepare("SELECT rowid AS rid, value FROM texts WHERE locale = ?").all(locale) as { rid: number; value: string }[]) {
@@ -461,10 +462,37 @@ export function applyAboutLedeOnce(db: DatabaseSync) {
       }
     }
     if (changed) db.prepare("INSERT INTO settings (key, value) VALUES ('texts_rev', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(String(Date.now()));
-    db.prepare("INSERT INTO settings (key, value) VALUES ('about_lede_2026_12', '1') ON CONFLICT(key) DO NOTHING").run();
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, '1') ON CONFLICT(key) DO NOTHING").run(flag);
     db.exec("COMMIT");
   } catch (e) {
     db.exec("ROLLBACK");
     throw e;
   }
+}
+
+export function applyAboutLedeOnce(db: DatabaseSync) {
+  replaceTextsOnce(db, "about_lede_2026_12", ABOUT_LEDE);
+}
+
+/** December 2026: the vision reads "one of the global cybersecurity leaders". */
+const VISION: [string, string, string][] = [
+  [
+    "az",
+    "İnnovasiya, sübut olunmuş standartlar və etibarlı xidmət vasitəsilə qlobal kibertəhlükəsizlik lideri olmaq.",
+    "İnnovasiya, sübut olunmuş standartlar və etibarlı xidmət vasitəsilə qlobal kibertəhlükəsizlik liderlərindən biri olmaq."
+  ],
+  [
+    "en",
+    "Become a global cybersecurity leader through innovation, proven standards and reliable service.",
+    "Become one of the global cybersecurity leaders through innovation, proven standards and reliable service."
+  ],
+  [
+    "ru",
+    "Стать глобальным лидером в кибербезопасности благодаря инновациям, проверенным стандартам и надёжному сервису.",
+    "Стать одним из глобальных лидеров в кибербезопасности благодаря инновациям, проверенным стандартам и надёжному сервису."
+  ]
+];
+
+export function applyVisionOnce(db: DatabaseSync) {
+  replaceTextsOnce(db, "vision_2026_12", VISION);
 }

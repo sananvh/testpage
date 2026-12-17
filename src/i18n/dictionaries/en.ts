@@ -132,7 +132,7 @@ const en: Dictionary = {
       mvvTitle: "Mission, vision and values",
       mvv: [
         { key: "mission", title: "Mission", text: "We explore and apply innovative solutions to keep clients secure in a safe and comfortable operating environment." },
-        { key: "vision", title: "Vision", text: "Become a global cybersecurity leader through innovation, proven standards and reliable service." },
+        { key: "vision", title: "Vision", text: "Become one of the global cybersecurity leaders through innovation, proven standards and reliable service." },
         { key: "values", title: "Values", text: "Innovation, reliability and excellence guide every engagement." },
       ],
     },
