@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { seoFor } from "@/lib/site";
+import { brandUpload, seoFor } from "@/lib/site";
+
+/** Bump when public/brand/og.png changes, so link previews pick up the new image. */
+const OG_IMAGE_REV = "2";
 
 export type LocaleParams = { params: Promise<{ locale: string }> };
 
@@ -28,7 +31,11 @@ export function meta(
   const seo = seoFor(path, locale);
   title = seo.title || title;
   description = seo.description || description;
-  const images = [{ url: image || "/brand/live/og", width: image ? undefined : 1200, height: image ? undefined : 630, alt: title }];
+  // A version in the URL makes WhatsApp, Facebook etc. fetch the image again after it changes
+  const ogName = locale === "az" ? "og" : `og-${locale}`;
+  const ogUpload = brandUpload(ogName);
+  const ogVersion = ogUpload ? ogUpload.split("/").pop()!.replace(/[^\w.-]/g, "").slice(0, 24) : OG_IMAGE_REV;
+  const images = [{ url: image || `/brand/live/${ogName}?v=${ogVersion}`, width: image ? undefined : 1200, height: image ? undefined : 630, alt: title }];
   const desc = description?.replace(/\s+/g, " ").trim().slice(0, 300);
   return {
     title,
