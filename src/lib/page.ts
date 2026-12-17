@@ -5,7 +5,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { brandUpload, seoFor } from "@/lib/site";
 
 /** Bump when public/brand/og.png changes, so link previews pick up the new image. */
-const OG_IMAGE_REV = "2";
+const OG_IMAGE_REV = "3";
 
 export type LocaleParams = { params: Promise<{ locale: string }> };
 
