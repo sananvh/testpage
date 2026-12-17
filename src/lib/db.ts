@@ -229,6 +229,7 @@ export function db(): DatabaseSync {
     seed.applyAboutLedeOnce(g.__cpdb);
     seed.applyVisionOnce(g.__cpdb);
     seed.removeSocPanelTextsOnce(g.__cpdb);
+    seed.renameAssistantOnce(g.__cpdb);
     seed.ensureEnvAdmin(g.__cpdb);
     seed.ensureOwner(g.__cpdb);
   }

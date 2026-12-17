@@ -80,6 +80,58 @@ const smooth = (x: number) => {
 
 export default function OriginArt({ label }: { label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  // Two-column hero: centre the art between the end of the visible hero text and the panel's right edge,
+  // so the space on both sides of it is the same whatever the language or screen width.
+  useEffect(() => {
+    const box = boxRef.current;
+    const grid = box?.closest<HTMLElement>("[data-hero-grid]");
+    const copy = grid?.querySelector<HTMLElement>("[data-hero-copy]");
+    const frame = box?.closest<HTMLElement>("[data-hero-frame]");
+    const slot = box?.parentElement;
+    if (!box || !grid || !copy || !frame || !slot) return;
+    const wide = window.matchMedia("(min-width: 1101px)");
+    let raf = 0;
+    const textRight = () => {
+      let right = 0;
+      const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.textContent?.trim() || node.parentElement?.closest(".sr-only")) continue;
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) right = Math.max(right, r.right);
+      }
+      // buttons and the eyebrow pill reach past their text
+      copy.querySelectorAll("a, [class*='eyebrow']").forEach((el) => (right = Math.max(right, el.getBoundingClientRect().right)));
+      return right;
+    };
+    const place = () => {
+      raf = 0;
+      if (!wide.matches) {
+        box.style.transform = "";
+        return;
+      }
+      const s = slot.getBoundingClientRect();
+      const shift = (textRight() + frame.getBoundingClientRect().right) / 2 - (s.left + s.width / 2);
+      box.style.transform = `translateX(${Math.round(shift)}px)`;
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(place);
+    };
+    const ro = new ResizeObserver(schedule);
+    ro.observe(grid);
+    ro.observe(copy);
+    wide.addEventListener("change", schedule);
+    document.fonts?.ready.then(schedule);
+    schedule();
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      wide.removeEventListener("change", schedule);
+    };
+  }, []);
 
   useEffect(() => {
     const c = ref.current;
@@ -220,7 +272,7 @@ export default function OriginArt({ label }: { label: string }) {
   }, []);
 
   return (
-    <div className={s.originBox}>
+    <div ref={boxRef} className={s.originBox}>
       <canvas ref={ref} className={s.origin} role="img" aria-label={label} tabIndex={0} />
     </div>
   );

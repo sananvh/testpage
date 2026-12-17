@@ -526,3 +526,20 @@ export function removeSocPanelTextsOnce(db: DatabaseSync) {
     throw e;
   }
 }
+
+/**
+ * The AI assistant was renamed from Sibel to Aidan (December 2026): update any admin-saved texts once.
+ */
+export function renameAssistantOnce(db: DatabaseSync) {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'assistant_aidan_2026_12'").get()) return;
+  db.exec("BEGIN");
+  try {
+    const n = db.prepare("UPDATE texts SET value = REPLACE(value, 'Sibel', 'Aidan') WHERE value LIKE '%Sibel%'").run().changes;
+    if (n) db.prepare("INSERT INTO settings (key, value) VALUES ('texts_rev', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(String(Date.now()));
+    db.prepare("INSERT INTO settings (key, value) VALUES ('assistant_aidan_2026_12', '1') ON CONFLICT(key) DO NOTHING").run();
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}

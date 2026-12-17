@@ -12,10 +12,10 @@ export default function Hero({ locale, t }: { locale: Locale; t: Dictionary }) {
   const h = t.home.hero;
   return (
     <section className={s.wrap} aria-labelledby="hero-title">
-      <div className={s.frame}>
+      <div className={s.frame} data-hero-frame>
         <NetworkCanvas className={s.canvas} />
-        <div className={s.grid}>
-          <div className={s.copy}>
+        <div className={s.grid} data-hero-grid>
+          <div className={s.copy} data-hero-copy>
             <Reveal y={12}>
               <span className={s.eyebrow}>
                 <span className="pulse" aria-hidden="true" />
