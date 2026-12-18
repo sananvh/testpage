@@ -174,7 +174,7 @@ const az = {
     suggestions: ["Hansı xidmətləriniz var?", "Pentest nədir?", "Konsultasiya istəyirəm", "Qaranlıq rejim"],
     suggestDark: "Qaranlıq rejim", suggestLight: "İşıqlı rejim",
     placeholder: "Sualınızı yazın…", send: "Göndər", mic: "Səslə yaz", voiceMode: "Səsli rejim", voiceExit: "Səsli rejimdən çıx",
-    reset: "Yeni söhbət", minimize: "Kiçilt", expand: "Söhbəti genişləndir", speechLang: "Danışıq dili", close: "Bağla", listening: "Dinləyirəm…", thinking: "Düşünürəm…", speaking: "Danışıram…",
+    reset: "Yeni söhbət", minimize: "Kiçilt", expand: "Söhbəti genişləndir", speechLang: "Danışıq dili", scrolled: "Səhifə sürüşdürüldü", wentBack: "Əvvəlki səhifə açıldı", downloadStarted: "Yükləmə başladı", sectionNotFound: "Bölmə tapılmadı", close: "Bağla", listening: "Dinləyirəm…", thinking: "Düşünürəm…", speaking: "Danışıram…",
     tapToSpeak: "Danışmaq üçün toxunun", stop: "Dayandır", muted: "Səsi bağla", unmuted: "Səsi aç",
     micUnsupported: "Bu brauzer səs tanımanı dəstəkləmir. Chrome, Edge və ya Safari istifadə edin.",
     micDenied: "Mikrofona icazə verilmədi. Brauzer ayarlarından icazə verin.",

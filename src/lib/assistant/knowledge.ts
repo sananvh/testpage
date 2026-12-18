@@ -33,6 +33,15 @@ export function buildKnowledge(locale: Locale): string {
   out.push("# PAGES (path → page)");
   for (const [p, key] of STATIC_PAGES) out.push(`${p || "/"} → ${(t.nav as Record<string, unknown>)[key] ?? key}`);
 
+  // Section headings, for scroll_page (to = section) on the home and about pages
+  const headings = (group: Record<string, unknown>) =>
+    Object.values(group)
+      .map((v) => (v && typeof v === "object" && "title" in v && typeof (v as { title: unknown }).title === "string" ? (v as { title: string }).title : ""))
+      .filter(Boolean);
+  out.push("\n# PAGE SECTIONS (headings to scroll to with scroll_page)");
+  out.push(`/ → ${headings(t.home as unknown as Record<string, unknown>).join(" | ")}`);
+  out.push(`/about → ${[...t.pages.about.mvv.map((m) => m.title), ...headings(t.pages.about as unknown as Record<string, unknown>)].join(" | ")}`);
+
   out.push("\n# COMPANY");
   out.push(`${t.pages.about.lede}`);
   out.push(t.home.about.lede);

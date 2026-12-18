@@ -2,7 +2,7 @@ import "server-only";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getProducts, getServices, getSettings } from "@/lib/content";
-import type { AssistantAction } from "./tools";
+import { documentUrl, type AssistantAction, type ScrollTarget } from "./tools";
 import { requestedLocale } from "./language";
 
 /**
@@ -22,6 +22,8 @@ const PAGES: [RegExp, string, keyof ReturnType<typeof getDictionary>["nav"]][] =
   [/karyera|vakansiya|iş yeri|career|job|vacanc|карьер|ваканс|работ/i, "/careers", "careers"],
   [/əlaqə|ünvan|telefon|contact|address|phone|контакт|адрес|телефон|связ/i, "/contact", "contact"],
   [/haqq|biz kim|about|who are you|о (вас|нас|компании)|кто вы/i, "/about", "about"],
+  [/tez-tez veril|\bfaq\b|frequently asked|часто задава|частые вопрос/i, "/faq", "faq"],
+  [/məxfilik|privacy|конфиденциальн/i, "/privacy", "privacy"],
   [/ana səhifə|home ?page|go home|back home|главн/i, "", "home"],
 ];
 
@@ -42,6 +44,9 @@ const T = {
     opened: (p: string) => `${p} səhifəsini açdım.`,
     theme: (d: boolean) => (d ? "Qaranlıq rejimə keçdim." : "İşıqlı rejimə keçdim."),
     lang: "Dili dəyişdim.",
+    back: "Əvvəlki səhifəyə qayıtdım.",
+    scrolled: "Səhifəni sürüşdürdüm.",
+    download: (d: string) => `${d} PDF faylını yükləyirəm.`,
     contact: (s: ReturnType<typeof getSettings>) => `Bizimlə ${s.phone} nömrəsi və ${s.email} ünvanı ilə əlaqə saxlaya bilərsiniz. Ünvan: ${s.address}. İş rejimi: ${s.hours}.`,
     thanks: "Dəyməz! Başqa sualınız olsa, buradayam.",
     greeting: "Salam! Mən Aidan, Cyberpoint-in süni intellekt köməkçisiyəm. Şirkətin xidmətləri, məhsulları, tədqiqatları və digər bölmələri barədə soruşa bilərsiniz.",
@@ -52,6 +57,9 @@ const T = {
     opened: (p: string) => `I've opened the ${p} page.`,
     theme: (d: boolean) => (d ? "Switched to dark mode." : "Switched to light mode."),
     lang: "Language switched.",
+    back: "I've gone back to the previous page.",
+    scrolled: "I've scrolled the page.",
+    download: (d: string) => `Downloading the ${d} PDF.`,
     contact: (s: ReturnType<typeof getSettings>) => `You can reach us at ${s.phone} or ${s.email}. Address: ${s.address}. We're available ${s.hours}.`,
     thanks: "You're welcome! I'm here if you have more questions.",
     greeting: "Hello! I'm Aidan, Cyberpoint's AI assistant. Ask me about Cyberpoint's services, products, research or any other section of the site.",
@@ -62,6 +70,9 @@ const T = {
     opened: (p: string) => `Открыла страницу «${p}».`,
     theme: (d: boolean) => (d ? "Включила тёмную тему." : "Включила светлую тему."),
     lang: "Язык переключён.",
+    back: "Вернула вас на предыдущую страницу.",
+    scrolled: "Прокрутила страницу.",
+    download: (d: string) => `Скачиваю PDF: ${d}.`,
     contact: (s: ReturnType<typeof getSettings>) => `Связаться с нами можно по телефону ${s.phone} или по почте ${s.email}. Адрес: ${s.address}. Режим работы: ${s.hours}.`,
     thanks: "Пожалуйста! Если появятся вопросы, я здесь.",
     greeting: "Здравствуйте! Я Aidan, AI-ассистент Cyberpoint. Спрашивайте об услугах, продуктах, исследованиях Cyberpoint и других разделах сайта.",
@@ -82,6 +93,39 @@ export function basicReply(text: string, locale: Locale): { text: string; action
     if (lang !== locale) actions.push({ type: "language", locale: lang });
     replies.push(T[lang].lang);
     locale = lang;
+  }
+
+  // Moving around the page and the site
+  const short = q.trim().length <= 60;
+  if (short && /geri qayıt|əvvəlki səhifə|^geriyə?[.!]?$|go back|previous page|^back[.!]?$|^назад[.!]?$|вернись|вернуться назад|на предыдущую/.test(q)) {
+    actions.push({ type: "back" });
+    replies.push(T[locale].back);
+    return { text: replies.join(" "), actions };
+  }
+  const scroll: ScrollTarget | null = !short
+    ? null
+    : /ən yuxarı|başa qayıt|səhifənin (əvvəl|baş)|back to top|scroll to (the )?top|go to (the )?top|наверх|в начало|в самый верх/.test(q)
+      ? "top"
+      : /ən aşağı|səhifənin sonu|sona (düş|keç|qədər)|scroll to (the )?bottom|go to (the )?bottom|в конец|в самый низ/.test(q)
+        ? "bottom"
+        : /aşağı(ya)? (sürüşdür|düş|en|get|keç)|^aşağı[.!]?$|scroll down|go down|прокрут\p{L}* вниз|^вниз[.!]?$|листай/u.test(q)
+          ? "down"
+          : /yuxarı(ya)? (sürüşdür|qalx|çıx|get|keç)|^yuxarı[.!]?$|scroll up|go up|прокрут\p{L}* вверх|^вверх[.!]?$/u.test(q)
+            ? "up"
+            : null;
+  if (scroll) {
+    actions.push({ type: "scroll", to: scroll });
+    replies.push(T[locale].scrolled);
+    return { text: replies.join(" "), actions };
+  }
+  const doc = /kataloq|catalog|каталог/.test(q) ? "catalog" : /təqdimat|presentation|презентац/.test(q) ? "presentation" : null;
+  if (doc && /yüklə|endir|download|скача|загруз|pdf/.test(q)) {
+    const url = documentUrl(doc, locale);
+    if (url) {
+      actions.push({ type: "download", url });
+      replies.push(T[locale].download(String(getDictionary(locale).nav[doc])));
+      return { text: replies.join(" "), actions };
+    }
   }
 
   // Theme

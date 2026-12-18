@@ -46,3 +46,11 @@ export function lockScroll(lock: boolean) {
   }
   document.documentElement.style.overflow = lock ? "hidden" : "";
 }
+
+/** Smoothly scrolls the window to y (through Lenis when it is running, so the two do not fight). */
+export function scrollToY(y: number) {
+  const top = Math.max(0, y);
+  const l = (window as W).__lenis;
+  if (l) l.scrollTo(top, { duration: 1.1 });
+  else window.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}

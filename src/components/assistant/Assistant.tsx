@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/az";
 import { useNavigate } from "../motion/ViewTransitions";
 import { applyTheme } from "../layout/Theme";
+import { scrollToY } from "../motion/SmoothScroll";
 import { detectLocale, requestedLocale } from "@/lib/assistant/language";
 import { locales, localeLabels } from "@/i18n/config";
 import s from "./assistant.module.css";
@@ -15,12 +16,15 @@ type Action =
   | { type: "navigate"; path: string }
   | { type: "theme"; theme: "light" | "dark" }
   | { type: "language"; locale: Locale }
-  | { type: "consultation"; ok: boolean };
+  | { type: "consultation"; ok: boolean }
+  | { type: "scroll"; to: "top" | "bottom" | "up" | "down" | "section"; section?: string }
+  | { type: "back" }
+  | { type: "download"; url: string };
 type Msg = { id: string; role: "user" | "assistant"; text: string; chips?: string[]; error?: boolean };
 type VoiceState = "idle" | "listening" | "thinking" | "speaking";
 type Stored = { sessionId: string; messages: Msg[]; open: boolean; mini?: boolean; voice: boolean; muted: boolean; mode?: "ai" | "basic" | null; speechLang?: Locale };
 /** Chips are stored as dictionary keys so they follow the language when the site switches. */
-const CHIP_KEYS = ["navigated", "themeChanged", "languageChanged", "consultationSent"] as const;
+const CHIP_KEYS = ["navigated", "themeChanged", "languageChanged", "consultationSent", "scrolled", "wentBack", "downloadStarted", "sectionNotFound"] as const;
 type ChipKey = (typeof CHIP_KEYS)[number];
 const isChipKey = (c: string): c is ChipKey => (CHIP_KEYS as readonly string[]).includes(c);
 
@@ -57,6 +61,27 @@ function save(v: Stored) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(v));
   } catch {}
+}
+
+/** Letters only, without accents, for matching a section heading the visitor (or Aidan) named. */
+const norm = (x: string) => x.toLocaleLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** Finds the heading on the page that best matches the words given. */
+function findSection(words: string): HTMLElement | null {
+  const want = norm(words).split(" ").filter((w) => w.length > 1);
+  if (!want.length) return null;
+  let best: HTMLElement | null = null;
+  let score = 0;
+  for (const el of document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main [data-section]")) {
+    const text = norm(el.textContent ?? "");
+    if (!text) continue;
+    const hits = want.filter((w) => text.includes(w)).length / want.length;
+    if (hits > score) {
+      score = hits;
+      best = el;
+    }
+  }
+  return score >= 0.5 ? best : null;
 }
 
 /** Strip markdown for speech. */
@@ -182,9 +207,11 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
   // Any page change while the chat is open (Aidan, a link in the chat, the menu) folds the chat,
   // so the page that was opened can be seen; tapping the bar brings the conversation back.
   const lastPath = useRef(pathname);
+  const moves = useRef(0); // pages visited inside the site in this tab, so "back" never leaves the site
   useEffect(() => {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
+    moves.current += 1;
     if (open) {
       setMini(true);
       inputRef.current?.blur();
@@ -387,6 +414,51 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
         return "themeChanged";
       }
       if (a.type === "language") return "languageChanged";
+      if (a.type === "back") {
+        let inSite = moves.current > 0;
+        try {
+          inSite ||= Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+        } catch {}
+        if (inSite) window.history.back();
+        else navigate(`/${localeRef.current}`);
+        return "wentBack";
+      }
+      if (a.type === "download") {
+        if (!/^\/docs\/[\w.-]+\.pdf$/.test(a.url)) return "sectionNotFound";
+        const link = document.createElement("a");
+        link.href = a.url;
+        link.download = a.url.split("/").pop() ?? "cyberpoint.pdf";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        return "downloadStarted";
+      }
+      if (a.type === "scroll") {
+        // fold the chat so the visitor sees where the page went
+        setMini(true);
+        const offset = (document.querySelector("header")?.getBoundingClientRect().height ?? 72) + 16;
+        if (a.to === "top") scrollToY(0);
+        else if (a.to === "bottom") scrollToY(document.documentElement.scrollHeight);
+        else if (a.to === "up") scrollToY(window.scrollY - window.innerHeight * 0.75);
+        else if (a.to === "down") scrollToY(window.scrollY + window.innerHeight * 0.75);
+        else {
+          // the section may be on a page that is still opening: look for it for a few seconds
+          const found = findSection(a.section ?? "");
+          if (found) scrollToY(found.getBoundingClientRect().top + window.scrollY - offset);
+          else {
+            let tries = 0;
+            const id = window.setInterval(() => {
+              const el = findSection(a.section ?? "");
+              if (el || ++tries > 20) {
+                window.clearInterval(id);
+                if (el) scrollToY(el.getBoundingClientRect().top + window.scrollY - offset);
+              }
+            }, 150);
+            return "scrolled";
+          }
+        }
+        return "scrolled";
+      }
       return "consultationSent";
     },
     [navigate, pathname],
