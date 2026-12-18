@@ -45,6 +45,7 @@
   --radius: 18px;
   --radius-sm: 12px;
   --header-h: 84px;
+  --tabbar-h: 64px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -480,6 +481,27 @@ html.lenis body {
 }
 .lenis.lenis-stopped {
   overflow: hidden;
+}
+
+/* ---------- Phones: app-style shell ---------- */
+@media (max-width: 720px) {
+  /* room for the bottom tab bar (and the folded Aidan bar above it) */
+  body {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-chat="mini"] body {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 84px);
+  }
+  a,
+  button,
+  summary,
+  label {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* touch feedback on buttons, as in native apps */
+  .btn:active {
+    transform: scale(0.97);
+  }
 }
 
 /* ---------- Rich text ---------- */

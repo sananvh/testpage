@@ -176,7 +176,7 @@ const en: Dictionary = {
     suggestions: ["What services do you offer?", "What is penetration testing?", "I'd like a consultation", "Dark mode"],
     suggestDark: "Dark mode", suggestLight: "Light mode",
     placeholder: "Type your question…", send: "Send", mic: "Dictate", voiceMode: "Voice mode", voiceExit: "Exit voice mode",
-    reset: "New chat", close: "Close", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking…",
+    reset: "New chat", minimize: "Minimise", expand: "Expand the chat", close: "Close", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking…",
     tapToSpeak: "Tap to speak", stop: "Stop", muted: "Mute voice", unmuted: "Unmute voice",
     micUnsupported: "This browser doesn't support speech recognition. Use Chrome, Edge or Safari.",
     micDenied: "Microphone access was blocked. Allow it in your browser settings.",

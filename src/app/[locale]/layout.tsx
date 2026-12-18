@@ -16,6 +16,7 @@ import { ViewTransitions } from "@/components/motion/ViewTransitions";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import MotionProvider from "@/components/motion/MotionProvider";
 import Assistant from "@/components/assistant/Assistant";
+import TabBar from "@/components/layout/TabBar";
 import "../globals.css";
 
 export const dynamic = "force-dynamic";
@@ -101,6 +102,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <main id="main">{children}</main>
           <Footer locale={locale} t={t} settings={settings} />
           <Assistant locale={locale} t={t.assistant} />
+          <TabBar locale={locale} t={t.nav} aidan={t.assistant.title} />
           </MotionProvider>
         </ViewTransitions>
       </body>

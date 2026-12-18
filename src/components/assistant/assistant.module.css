@@ -489,19 +489,132 @@
   background: var(--surface-2);
 }
 
-@media (max-width: 560px) {
+/* ---------- Folded chat bar ---------- */
+.mini {
+  position: fixed;
+  right: max(22px, env(safe-area-inset-right, 0px));
+  bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: min(380px, calc(100vw - 32px));
+  padding: 8px 8px 8px 10px;
+  border-radius: 22px;
+  background: var(--feature);
+  color: #fff;
+  box-shadow: 0 24px 60px -20px rgba(7, 11, 38, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.miniMain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.miniMain .avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0d6ef5, #7b2ab8);
+  box-shadow: none;
+}
+.miniText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.35;
+}
+.miniText strong {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+}
+.miniText > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+}
+.miniText .typing {
+  display: inline-flex;
+  margin-top: 6px;
+}
+.miniExpand,
+.miniClose {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.miniClose {
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.miniExpand svg,
+.miniClose svg {
+  width: 17px;
+  height: 17px;
+}
+.miniMain:hover .miniExpand,
+.miniClose:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ---------- Phones: the chat lives above the bottom tab bar ---------- */
+@media (max-width: 720px) {
+  /* the tab bar has the Aidan button */
   .launcher {
-    right: 14px;
-    bottom: max(14px, env(safe-area-inset-bottom, 0px));
-    height: 54px;
-    padding: 0 18px 0 15px;
+    display: none;
+  }
+  .panel,
+  .mini {
+    --above-tabs: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
+    left: 8px;
+    right: 8px;
+    width: auto;
+    bottom: var(--above-tabs);
   }
   .panel {
-    right: 8px;
-    left: 8px;
-    bottom: max(8px, env(safe-area-inset-bottom, 0px));
-    width: auto;
-    height: min(78dvh, 640px);
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    height: auto;
     border-radius: 22px;
+    transform-origin: bottom center;
+  }
+  .mini {
+    border-radius: 20px;
+  }
+  /* keyboard open: sit right above it and use the whole visible height */
+  :global(html[data-kb]) .panel {
+    top: calc(var(--vv-top, 0px) + 8px);
+    bottom: auto;
+    height: calc(var(--vv-h, 100dvh) - 16px);
+  }
+  /* the font size keeps iOS from zooming into the field */
+  .inputRow textarea {
+    font-size: 16px;
+  }
+  .headText span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .head {
+    gap: 6px;
   }
 }

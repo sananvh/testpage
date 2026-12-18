@@ -37,6 +37,18 @@ export default function Header({ locale, t, services, contact, menu }: Props) {
   }, []);
 
   useEffect(() => setOpen(false), [pathname]);
+  // the phone tab bar opens and closes the menu, and shows whether it is open
+  useEffect(() => {
+    const onMenu = (e: Event) => {
+      const d = (e as CustomEvent<"toggle" | "open" | "close">).detail;
+      setOpen((o) => (d === "toggle" ? !o : d === "open"));
+    };
+    window.addEventListener("cp-menu", onMenu);
+    return () => window.removeEventListener("cp-menu", onMenu);
+  }, []);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("cp-menu-state", { detail: open }));
+  }, [open]);
   useEffect(() => {
     lockScroll(open);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -115,11 +127,17 @@ function MenuOverlay({
   const href = (p = "") => `/${locale}${p}`;
 
   useEffect(() => {
+    // on touch screens the keyboard would cover the menu, so the search field is only focused with a mouse
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const id = window.setTimeout(() => input.current?.focus({ preventScroll: true }), 350);
     return () => window.clearTimeout(id);
   }, []);
 
   const ease = [0.22, 1, 0.36, 1] as const;
+  // the menu grows out of the button that opened it: top right on wide screens, the tab bar on phones
+  const [at] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 720px)").matches ? "calc(100% - 10%) calc(100% + 20px)" : "calc(100% - 80px) 42px",
+  );
 
   return (
     <motion.div
@@ -128,9 +146,9 @@ function MenuOverlay({
       aria-modal="true"
       aria-label={t.menu}
       className={s.overlay}
-      initial={{ clipPath: "circle(0% at calc(100% - 80px) 42px)" }}
-      animate={{ clipPath: "circle(150% at calc(100% - 80px) 42px)" }}
-      exit={{ clipPath: "circle(0% at calc(100% - 80px) 42px)" }}
+      initial={{ clipPath: `circle(0% at ${at})` }}
+      animate={{ clipPath: `circle(150% at ${at})` }}
+      exit={{ clipPath: `circle(0% at ${at})` }}
       transition={{ duration: 0.7, ease }}
       data-lenis-prevent
     >

@@ -16,7 +16,7 @@ type Action =
   | { type: "consultation"; ok: boolean };
 type Msg = { id: string; role: "user" | "assistant"; text: string; chips?: string[]; error?: boolean };
 type VoiceState = "idle" | "listening" | "thinking" | "speaking";
-type Stored = { sessionId: string; messages: Msg[]; open: boolean; voice: boolean; muted: boolean; mode?: "ai" | "basic" | null };
+type Stored = { sessionId: string; messages: Msg[]; open: boolean; mini?: boolean; voice: boolean; muted: boolean; mode?: "ai" | "basic" | null };
 /** Chips are stored as dictionary keys so they follow the language when the site switches. */
 const CHIP_KEYS = ["navigated", "themeChanged", "languageChanged", "consultationSent"] as const;
 type ChipKey = (typeof CHIP_KEYS)[number];
@@ -109,6 +109,8 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
   const pathname = usePathname() ?? `/${locale}`;
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
+  /** Folded: the chat shrinks to a small bar so the page it opened is visible. */
+  const [mini, setMini] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -139,6 +141,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
     if (st) {
       setMessages(st.messages ?? []);
       setOpen(st.open);
+      setMini(Boolean(st.open && st.mini));
       setVoice(st.voice);
       setMuted(st.muted);
       setMode(st.mode ?? null);
@@ -146,20 +149,94 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
     setReady(true);
   }, []);
   useEffect(() => {
-    if (ready) save({ sessionId: session.current, messages: messages.slice(-60), open, voice, muted, mode });
-  }, [ready, messages, open, voice, muted, mode]);
+    if (ready) save({ sessionId: session.current, messages: messages.slice(-60), open, mini, voice, muted, mode });
+  }, [ready, messages, open, mini, voice, muted, mode]);
+
+  // Tell the tab bar and the page layout what state the chat is in
+  useEffect(() => {
+    if (!ready) return;
+    document.documentElement.dataset.chat = open ? (mini ? "mini" : "open") : "";
+    window.dispatchEvent(new CustomEvent("cp-assistant-state", { detail: { open, mini } }));
+  }, [ready, open, mini]);
+
+  // Any page change while the chat is open (Aidan, a link in the chat, the menu) folds the chat,
+  // so the page that was opened can be seen; tapping the bar brings the conversation back.
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    if (open) {
+      setMini(true);
+      inputRef.current?.blur();
+    }
+  }, [pathname, open]);
+
+  // The phone tab bar opens, folds and closes the chat
+  useEffect(() => {
+    const onCmd = (e: Event) => {
+      const d = (e as CustomEvent<"toggle" | "open" | "minimize">).detail;
+      if (d === "minimize") {
+        setMini(true);
+        return;
+      }
+      if (d === "open") {
+        setOpen(true);
+        setMini(false);
+        return;
+      }
+      // toggle: closed or folded -> full chat; full chat -> closed
+      if (!open || mini) {
+        setOpen(true);
+        setMini(false);
+      } else {
+        recRef.current?.abort();
+        window.speechSynthesis?.cancel();
+        setOpen(false);
+      }
+    };
+    window.addEventListener("cp-assistant", onCmd);
+    return () => window.removeEventListener("cp-assistant", onCmd);
+  }, [open, mini]);
+
+  // Phones: keep the chat above the on-screen keyboard (the visual viewport shrinks when it opens)
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement;
+    const onResize = () => {
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      root.style.setProperty("--vv-h", `${Math.round(vv.height)}px`);
+      root.style.setProperty("--vv-top", `${Math.round(vv.offsetTop)}px`);
+      if (kb > 120) root.dataset.kb = "";
+      else delete root.dataset.kb;
+    };
+    onResize();
+    vv.addEventListener("resize", onResize);
+    vv.addEventListener("scroll", onResize);
+    return () => {
+      vv.removeEventListener("resize", onResize);
+      vv.removeEventListener("scroll", onResize);
+      delete root.dataset.kb;
+    };
+  }, []);
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, interim, open]);
+  }, [messages, interim, open, mini]);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (!open || mini) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      setMini(false);
+    };
     window.addEventListener("keydown", onKey);
-    if (!voice) window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 250);
+    // on touch screens the keyboard is opened by tapping the field, not automatically
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!voice && fine) window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 250);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, voice]);
+  }, [open, mini, voice]);
 
   // Follow the site theme (header toggle or the assistant itself)
   useEffect(() => {
@@ -387,9 +464,11 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
     window.speechSynthesis?.cancel();
     setVoiceState("idle");
     setOpen(false);
+    setMini(false);
   };
 
   const shown: Msg[] = messages.length ? messages : [{ id: "greet", role: "assistant", text: t.greeting }];
+  const latest = [...shown].reverse().find((m) => m.role === "assistant");
   const stateLabel = { idle: t.tapToSpeak, listening: t.listening, thinking: t.thinking, speaking: t.speaking }[voiceState];
 
   return (
@@ -401,7 +480,10 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
             type="button"
             className={s.launcher}
             aria-label={t.launcher}
-            onClick={() => setOpen(true)}
+            onClick={() => {
+              setOpen(true);
+              setMini(false);
+            }}
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.6, opacity: 0 }}
@@ -418,7 +500,50 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
       </AnimatePresence>
 
       <AnimatePresence>
-        {open && (
+        {open && mini && (
+          <motion.section
+            key="mini"
+            aria-label={t.title}
+            className={s.mini}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <button type="button" className={s.miniMain} onClick={() => setMini(false)} aria-label={`${t.title}: ${t.expand}`}>
+              <span className={s.avatar} aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z" />
+                </svg>
+              </span>
+              <span className={s.miniText} aria-live="polite">
+                <strong>{t.title}</strong>
+                {voice && voiceState !== "idle" ? (
+                  <span>{interim || stateLabel}</span>
+                ) : latest?.text ? (
+                  <span>{plain(latest.text)}</span>
+                ) : (
+                  <span className={s.typing} aria-label={t.thinking}>
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
+              </span>
+              <span className={s.miniExpand} aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 15l6-6 6 6" />
+                </svg>
+              </span>
+            </button>
+            <button type="button" className={s.miniClose} onClick={close} title={t.close} aria-label={t.close}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </motion.section>
+        )}
+        {open && !mini && (
           <motion.section
             key="panel"
             role="dialog"
@@ -446,6 +571,11 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
               <button type="button" className={`${s.iconBtn} ${voice ? s.iconOn : ""}`} onClick={toggleVoice} aria-pressed={voice} title={voice ? t.voiceExit : t.voiceMode} aria-label={voice ? t.voiceExit : t.voiceMode}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                   <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+                </svg>
+              </button>
+              <button type="button" className={s.iconBtn} onClick={() => setMini(true)} title={t.minimize} aria-label={t.minimize}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
               <button type="button" className={s.iconBtn} onClick={reset} title={t.reset} aria-label={t.reset}>

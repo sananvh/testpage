@@ -176,7 +176,7 @@ const ru: Dictionary = {
     suggestions: ["Какие у вас услуги?", "Что такое пентест?", "Хочу консультацию", "Тёмная тема"],
     suggestDark: "Тёмная тема", suggestLight: "Светлая тема",
     placeholder: "Напишите вопрос…", send: "Отправить", mic: "Голосовой ввод", voiceMode: "Голосовой режим", voiceExit: "Выйти из голосового режима",
-    reset: "Новый чат", close: "Закрыть", listening: "Слушаю…", thinking: "Думаю…", speaking: "Говорю…",
+    reset: "Новый чат", minimize: "Свернуть", expand: "Развернуть чат", close: "Закрыть", listening: "Слушаю…", thinking: "Думаю…", speaking: "Говорю…",
     tapToSpeak: "Нажмите, чтобы говорить", stop: "Стоп", muted: "Выключить голос", unmuted: "Включить голос",
     micUnsupported: "Этот браузер не поддерживает распознавание речи. Используйте Chrome, Edge или Safari.",
     micDenied: "Доступ к микрофону запрещён. Разрешите его в настройках браузера.",

@@ -398,8 +398,37 @@
 }
 @media (max-width: 720px) {
   .header {
-    --header-h: 72px;
+    --header-h: 64px;
   }
+  /* phones: the bottom tab bar holds the menu; the top bar stays a plain app bar while scrolling */
+  .menuBtn {
+    display: none;
+  }
+  .header::before,
+  .compact::before {
+    opacity: 1;
+    pointer-events: auto;
+    background: var(--bg);
+  }
+  .compact .logo {
+    padding: 8px 0;
+    background: none;
+    box-shadow: none;
+  }
+  .compact .logo img {
+    height: 28px;
+  }
+  .compact .end :global(.theme-toggle) {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .end :global(.theme-toggle) {
+    width: 40px;
+    height: 40px;
+  }
+  .overlay {
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  }
+
   .langs {
     display: none;
   }
@@ -425,13 +454,6 @@
 @media (max-width: 420px) {
   .menuBtn {
     padding: 0 16px;
-  }
-  /* compact (scrolled) header: the logo pill must leave room for the buttons on narrow phones */
-  .compact .logo {
-    padding: 8px 10px;
-  }
-  .compact .logo img {
-    height: 24px;
   }
 }
 @media (max-width: 380px) {
