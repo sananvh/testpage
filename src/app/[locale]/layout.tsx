@@ -17,6 +17,7 @@ import SmoothScroll from "@/components/motion/SmoothScroll";
 import MotionProvider from "@/components/motion/MotionProvider";
 import Assistant from "@/components/assistant/Assistant";
 import TabBar from "@/components/layout/TabBar";
+import ProtectImages from "@/components/layout/ProtectImages";
 import "../globals.css";
 
 export const dynamic = "force-dynamic";
@@ -92,6 +93,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <MotionProvider>
           <ThemeSync />
           <SmoothScroll />
+          <ProtectImages />
           <Header
             locale={locale}
             t={t.nav}

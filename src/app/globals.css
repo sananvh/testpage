@@ -618,3 +618,10 @@ html.lenis body {
   background: #fff;
   color: var(--navy);
 }
+
+/* Public site: no long-press "Save image" menu on phones and no image dragging (see ProtectImages) */
+html[data-protect-images] :is(img, video, canvas) {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
