@@ -22,7 +22,7 @@ const PAGES: [RegExp, string, keyof ReturnType<typeof getDictionary>["nav"]][] =
   [/karyera|vakansiya|iş yeri|career|job|vacanc|карьер|ваканс|работ/i, "/careers", "careers"],
   [/əlaqə|ünvan|telefon|contact|address|phone|контакт|адрес|телефон|связ/i, "/contact", "contact"],
   [/haqq|biz kim|about|who are you|о (вас|нас|компании)|кто вы/i, "/about", "about"],
-  [/ana səhifə|home|главн/i, "", "home"],
+  [/ana səhifə|home ?page|go home|back home|главн/i, "", "home"],
 ];
 
 const SERVICE_HINTS: Record<string, RegExp> = {
@@ -141,6 +141,7 @@ export function basicReply(text: string, locale: Locale): { text: string; action
     actions.push({ type: "navigate", path: `/${locale}${path}` });
     if (path === "/contact") replies.push(T[locale].contact(getSettings(locale)));
     else if (path === "/services") replies.push(`${T[locale].opened(t.nav.services)} ${services.map((s) => `\n- ${s.title}`).join("")}`);
+    else if (key === "home") replies.push({ az: "Ana səhifəni açdım.", en: "I've opened the Home page.", ru: "Открыла главную страницу." }[locale]);
     else replies.push(T[locale].opened(String(t.nav[key])));
     return { text: replies.join(" "), actions };
   }
