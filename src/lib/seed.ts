@@ -9,6 +9,7 @@ import { cves, cveImpacts } from "@/content/research";
 import { mediaRadarNews, mediaRadarProduct } from "./seed-mediaradar";
 import { evgaCves, evgaNews, evgaProduct } from "./seed-evga-cves";
 import { icltgNews } from "./seed-icltg";
+import { newLogoNews } from "./seed-logo";
 import { FAQ_SEED_VERSION, FAQ_V2_FROM, seedFaq } from "./seed-faq";
 import { seedServices } from "./seed-services";
 import { hashPasswordSync } from "./password";
@@ -275,6 +276,16 @@ export function seedIcltgNewsOnce(db: DatabaseSync) {
       .run(n.slug, n.date, n.image, n.title.az, n.title.en, n.title.ru, n.body.az, n.body.en, n.body.ru);
   }
   db.prepare("INSERT INTO settings (key, value) VALUES ('seed_icltg_2026', '1') ON CONFLICT(key) DO NOTHING").run();
+}
+
+export function seedNewLogoNewsOnce(db: DatabaseSync) {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'seed_new_logo_2026'").get()) return;
+  const n = newLogoNews;
+  if (!db.prepare("SELECT 1 FROM news WHERE slug = ?").get(n.slug)) {
+    db.prepare("INSERT INTO news (slug, date, image, title_az, title_en, title_ru, body_az, body_en, body_ru) VALUES (?,?,?,?,?,?,?,?,?)")
+      .run(n.slug, n.date, n.image, n.title.az, n.title.en, n.title.ru, n.body.az, n.body.en, n.body.ru);
+  }
+  db.prepare("INSERT INTO settings (key, value) VALUES ('seed_new_logo_2026', '1') ON CONFLICT(key) DO NOTHING").run();
 }
 
 export function initRndNewsOnce(db: DatabaseSync) {

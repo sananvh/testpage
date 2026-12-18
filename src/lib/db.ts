@@ -223,6 +223,7 @@ export function db(): DatabaseSync {
     seed.initRndNewsOnce(g.__cpdb);
     seed.seedEvgaCvesOnce(g.__cpdb);
     seed.seedIcltgNewsOnce(g.__cpdb);
+    seed.seedNewLogoNewsOnce(g.__cpdb);
     seed.applyAzEditsOnce(g.__cpdb);
     seed.applyAzEditsV2Once(g.__cpdb);
     seed.applyForensicsRenameOnce(g.__cpdb);
