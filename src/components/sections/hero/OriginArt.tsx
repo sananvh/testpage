@@ -115,8 +115,8 @@ export default function OriginArt({ label }: { label: string }) {
       }
       const s = slot.getBoundingClientRect();
       const shift = (textRight() + frame.getBoundingClientRect().right) / 2 - (s.left + s.width / 2);
-      // requested optical offset: 1 cm to the left of the exact midpoint
-      box.style.transform = `translateX(calc(${Math.round(shift)}px - 1cm))`;
+      // requested optical offset: 1 cm to the left of the exact midpoint, then 15 px back to the right
+      box.style.transform = `translateX(calc(${Math.round(shift)}px - 1cm + 15px))`;
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(place);
