@@ -44,7 +44,7 @@ const SECTION_TITLES: Record<string, string> = {
   "pages.about": "Haqqımızda səhifəsi", "pages.services": "Xidmətlər: siyahı səhifəsi", "pages.service": "Xidmət səhifəsi (hər xidmət üçün ümumi)",
   "pages.products": "Məhsullar: siyahı səhifəsi", "pages.products.own": "Cyberpoint məhsulları bloku (Məhsullar və R&D səhifələri)", "pages.research.own": "R&D səhifəsi: məhsullar bloku", "pages.product": "Məhsul səhifəsi (hər kateqoriya üçün ümumi)", "pages.partners": "Tərəfdaşlar səhifəsi",
   "pages.clients": "Müştərilər səhifəsi", "pages.certificates": "Sertifikatlar səhifəsi", "pages.research": "Tədqiqat və inkişaf səhifəsi",
-  "pages.research.cols": "CVE cədvəlinin sütun adları", "pages.research.academy": "Cyberpoint Academy bloku", "pages.news": "Xəbərlər səhifəsi",
+  "pages.research.cols": "CVE cədvəlinin sütun adları", "pages.research.academy": "Cyberpoint Academy bloku", "pages.news": "Xəbərlər səhifəsi", "pages.news.photos": "Xəbər şəkillərinə baxış pəncərəsi",
   "pages.careers": "Karyera səhifəsi", "pages.contact": "Əlaqə səhifəsi", "pages.faq": "FAQ səhifəsi", "pages.privacy": "Məxfilik siyasəti səhifəsi",
   "pages.search": "Axtarış səhifəsi", "pages.search.kinds": "Axtarış: nəticə növləri", "pages.notFound": "404 (səhifə tapılmadı)",
   meta: "Standart SEO: saytın adı və təsviri", nav: "Menyu və naviqasiya", "nav.menuGroups": "Böyük menyu: qrup adları", common: "Ümumi düymələr və yazılar",
@@ -58,6 +58,7 @@ const LIST_TITLES: Record<string, string> = {
   "pages.careers.why": "“Niyə Cyberpoint” kartları", "assistant.suggestions": "Təklif olunan suallar (düymələr)",
 };
 const KEY_LABELS: Record<string, string> = {
+  open: "Şəkli böyütmə (ekran oxuyucular üçün)", close: "Bağla düyməsi",
   art: "Animasiyanın təsviri (ekran oxuyucuları üçün)", suggestDark: "Tema düyməsi (işıqlı rejimdə göstərilir)", minimize: "Söhbəti kiçiltmə düyməsi", speechLang: "Mikrofonun dil düyməsi", scrolled: "Nişan: səhifə sürüşdürüldü", wentBack: "Nişan: əvvəlki səhifə", downloadStarted: "Nişan: yükləmə başladı", sectionNotFound: "Nişan: bölmə tapılmadı", expand: "Kiçilmiş söhbəti açma (ekran oxuyucuları üçün)", suggestLight: "Tema düyməsi (qaranlıq rejimdə göstərilir)", eyebrow: "Kiçik üst başlıq", title: "Başlıq", lede: "Giriş mətni", text: "Mətn", button: "Düymə", cta: "Düymə", primary: "Əsas düymə",
   secondary: "İkinci düymə", accent: "Vurğulanan sətir", label: "Yazı", value: "Rəqəm / dəyər", icon: "İkon", key: "İkon", description: "Təsvir",
   trustLabel: "Tərəfdaş zolağının yazısı", badge: "Nişan (badge)", topic: "Forma mövzusu", more: "“Daha çox” linki", formTitle: "Forma başlığı",

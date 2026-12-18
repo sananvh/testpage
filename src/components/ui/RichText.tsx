@@ -48,7 +48,7 @@ export default function RichText({ text, className = "prose" }: { text: string; 
             <div key={i} className="prose-gallery">
               {photos.map((ph, j) => (
                 <figure key={j}>
-                  <a href={ph!.src} target="_blank" rel="noreferrer">
+                  <a href={ph!.src} data-lb data-caption={ph!.caption} aria-haspopup="dialog">
                     <img src={ph!.src} alt={ph!.caption} loading="lazy" decoding="async" />
                   </a>
                   {ph!.caption && <figcaption>{ph!.caption}</figcaption>}

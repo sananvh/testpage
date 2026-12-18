@@ -120,7 +120,7 @@ const az = {
         button: "Maraq bildir", topic: "Cyberpoint Academy — korporativ təlimlər",
       },
     },
-    news: { eyebrow: "Mediada biz", title: "Xəbərlər", lede: "Cyberpoint-in layihələri, tədbirləri və tədqiqatları barədə xəbərlər.", notTranslated: "Bu xəbər hələlik yalnız Azərbaycan dilindədir.", more: "Digər xəbərlər", prev: "Əvvəlki", next: "Növbəti" },
+    news: { eyebrow: "Mediada biz", title: "Xəbərlər", lede: "Cyberpoint-in layihələri, tədbirləri və tədqiqatları barədə xəbərlər.", notTranslated: "Bu xəbər hələlik yalnız Azərbaycan dilindədir.", more: "Digər xəbərlər", prev: "Əvvəlki", next: "Növbəti", photos: { title: "Şəkillərə baxış", open: "Şəkli böyüt", close: "Bağla", prev: "Əvvəlki şəkil", next: "Növbəti şəkil" } },
     careers: {
       eyebrow: "Karyera", title: "Gələcəyin kibermüdafiəsini birlikdə quraq",
       lede: "Komandamız bizim üçün dəyərlidir. Hər əməkdaşın inkişafını dəstəkləyir, əməkdaşlarımız üçün təlimlər təşkil edir və rahat iş mühiti yaradırıq.",

@@ -7,6 +7,7 @@ import { meta, resolve } from "@/lib/page";
 import { isLocale } from "@/i18n/config";
 import PageHero from "@/components/ui/PageHero";
 import RichText from "@/components/ui/RichText";
+import Lightbox from "@/components/ui/Lightbox";
 import SectionHead from "@/components/ui/SectionHead";
 import { NewsCard, formatDate, ui } from "@/components/ui/Cards";
 import { Link } from "@/components/motion/ViewTransitions";
@@ -42,10 +43,12 @@ export default async function ArticlePage({ params }: P) {
         crumbs={[{ label: t.nav.home, href: `/${locale}` }, { label: t.nav.news, href: `/${locale}/news` }, { label: item.title.length > 48 ? item.title.slice(0, 48) + "…" : item.title }]}
       />
       <article className="container">
-        <div className={s.article}>
+        <div className={s.article} data-lightbox>
           {item.image && (
             <RevealMedia className={s.articleMedia}>
-              <img src={item.image} alt="" />
+              <a href={item.image} data-lb data-caption={item.title} aria-haspopup="dialog" aria-label={`${t.pages.news.photos.open}: ${item.title}`}>
+                <img src={item.image} alt="" />
+              </a>
             </RevealMedia>
           )}
           {!item.translated && <p className={s.notice}>ⓘ {t.pages.news.notTranslated}</p>}
@@ -70,6 +73,7 @@ export default async function ArticlePage({ params }: P) {
           </nav>
         </div>
       </article>
+      <Lightbox labels={t.pages.news.photos} />
       <section className="section">
         <div className="container">
           <SectionHead title={t.pages.news.more} action={{ href: `/${locale}/news`, label: t.common.allNews }} />

@@ -551,6 +551,10 @@ html.lenis body {
 .prose-gallery figure {
   margin: 0;
 }
+/* Article photos open the photo viewer (Lightbox) */
+[data-lightbox] a[data-lb] {
+  cursor: zoom-in;
+}
 .prose-gallery a {
   display: block;
   aspect-ratio: 3 / 2;

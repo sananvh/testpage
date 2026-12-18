@@ -312,6 +312,16 @@
   background: var(--bg-2);
   margin-bottom: clamp(32px, 4vw, 56px);
 }
+.articleMedia a {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.articleMedia a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: inherit;
+}
 .articleMedia img {
   position: absolute;
   inset: 0;

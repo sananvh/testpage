@@ -274,7 +274,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
   useEffect(() => {
     if (!open || mini) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || document.documentElement.dataset.lightbox) return; // the photo viewer handles its own Escape
       setOpen(false);
       setMini(false);
     };

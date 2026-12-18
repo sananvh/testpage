@@ -122,7 +122,7 @@ const en: Dictionary = {
         button: "Register interest", topic: "Cyberpoint Academy — corporate training",
       },
     },
-    news: { eyebrow: "In the media", title: "News", lede: "The latest on Cyberpoint’s projects, events and research.", notTranslated: "This article is currently available in Azerbaijani only.", more: "More news", prev: "Previous", next: "Next" },
+    news: { eyebrow: "In the media", title: "News", lede: "The latest on Cyberpoint’s projects, events and research.", notTranslated: "This article is currently available in Azerbaijani only.", more: "More news", prev: "Previous", next: "Next", photos: { title: "Photo viewer", open: "Enlarge photo", close: "Close", prev: "Previous photo", next: "Next photo" } },
     careers: {
       eyebrow: "Careers", title: "Build the cyber defense of the future with us",
       lede: "Our team matters to us. We support everyone’s growth with training and a comfortable working environment.",
