@@ -26,6 +26,8 @@ const isChipKey = (c: string): c is ChipKey => (CHIP_KEYS as readonly string[]).
 type SpeechRecognitionResultLike = { isFinal: boolean; 0: { transcript: string } };
 type SpeechRecognitionEventLike = { resultIndex: number; results: ArrayLike<SpeechRecognitionResultLike> };
 type Recognition = {
+  /** set when the recognition is cancelled, so whatever was heard is not sent */
+  cancelled?: boolean;
   lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number;
   start(): void; stop(): void; abort(): void;
   onresult: ((e: SpeechRecognitionEventLike) => void) | null;
@@ -254,10 +256,25 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
     return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
   };
 
+  /** Cancel: stop the microphone and drop what was heard (used when a message is sent another way, or the chat closes). */
   const stopListening = useCallback(() => {
-    recRef.current?.abort();
+    const rec = recRef.current;
+    if (rec) {
+      rec.cancelled = true;
+      rec.abort();
+    }
     recRef.current = null;
     setInterim("");
+  }, []);
+  /** Finish: stop the microphone and send what was heard (the red stop button). */
+  const finishListening = useCallback(() => {
+    const rec = recRef.current;
+    if (!rec) return;
+    try {
+      rec.stop();
+    } catch {
+      rec.abort();
+    }
   }, []);
 
   const listen = useCallback(() => {
@@ -273,7 +290,10 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
+    // text chat: speech is added after anything already typed in the field
+    const typed = voiceRef.current ? "" : (inputRef.current?.value ?? "").trim();
     let finalText = "";
+    let heard = "";
     rec.onresult = (e) => {
       let live = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -281,15 +301,21 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
         if (r.isFinal) finalText += r[0].transcript;
         else live += r[0].transcript;
       }
-      setInterim((finalText + " " + live).trim());
+      heard = [typed, finalText, live].map((x) => x.trim()).filter(Boolean).join(" ");
+      setInterim(heard);
+      // text chat: show the words in the message field as they are heard, so they can also be sent with the send button
+      if (!voiceRef.current) setInput(heard);
     };
     rec.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") setNotice(t.micDenied);
     };
     rec.onend = () => {
-      recRef.current = null;
+      if (recRef.current === rec) recRef.current = null;
       setInterim("");
-      const text = finalText.trim();
+      if (rec.cancelled) return;
+      // when the speaker stops (or presses stop) the instruction goes to the chat; some browsers never mark the
+      // last words as final when stopped, so what was last heard is used then
+      const text = heard.trim();
       if (text) sendRef.current(text);
       else setVoiceState((v) => (v === "listening" ? "idle" : v));
     };
@@ -619,11 +645,6 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
                   </div>
                 </div>
               ))}
-              {interim && !voice && (
-                <div className={`${s.row} ${s.rowUser}`}>
-                  <div className={`${s.bubble} ${s.user} ${s.interim}`}>{interim}</div>
-                </div>
-              )}
               {!messages.length && (
                 <div className={s.suggest}>
                   {suggestions.map((q) => (
@@ -642,7 +663,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
                 <button
                   type="button"
                   className={`${s.orb} ${s[voiceState]}`}
-                  onClick={() => (voiceState === "listening" ? stopListening() : voiceState === "speaking" ? (window.speechSynthesis.cancel(), setVoiceState("idle")) : listen())}
+                  onClick={() => (voiceState === "listening" ? finishListening() : voiceState === "speaking" ? (window.speechSynthesis.cancel(), setVoiceState("idle")) : listen())}
                   aria-label={voiceState === "idle" ? t.tapToSpeak : t.stop}
                 >
                   <span className={s.ring} />
@@ -692,7 +713,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
                 <button
                   type="button"
                   className={`${s.mic} ${voiceState === "listening" ? s.micOn : ""}`}
-                  onClick={() => (voiceState === "listening" ? stopListening() : listen())}
+                  onClick={() => (voiceState === "listening" ? finishListening() : listen())}
                   aria-label={t.mic}
                   title={t.mic}
                 >

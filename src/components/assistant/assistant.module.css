@@ -206,10 +206,6 @@
   color: #fff;
   border-bottom-right-radius: 6px;
 }
-.interim {
-  opacity: 0.65;
-  font-style: italic;
-}
 .err {
   background: color-mix(in srgb, var(--crit) 12%, var(--bg-2));
 }
