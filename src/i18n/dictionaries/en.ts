@@ -3,7 +3,7 @@ import type { Dictionary } from "./az";
 const en: Dictionary = {
   meta: {
     title: "Cyberpoint — Cybersecurity services and solutions",
-    description: "Cyberpoint: 24/7 SOC, penetration testing, cybersecurity investigation, audit and cybersecurity products from leading vendors. A trusted partner for the private and public sector.",
+    description: "Cyberpoint is a cybersecurity company in Baku, Azerbaijan: 24/7 SOC, penetration testing, incident investigation, audits and solutions from leading vendors.",
   },
   nav: {
     faq: "FAQ", home: "Home", services: "Services", products: "Products", partners: "Partners", clients: "Clients",

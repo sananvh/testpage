@@ -68,6 +68,7 @@ export const BRAND_ASSETS: Record<string, { file: string; label: string; help: s
   "logo-reversed": { file: "logo-reversed.svg", label: "Logo (tünd fon üçün)", help: "Qaranlıq rejim, menyu və admin paneli. SVG və ya şəffaf PNG.", dark: true, svg: true },
   "logo-slogan": { file: "logo-slogan.svg", label: "Şüarlı logo (işıqlı fon)", help: "Hazırda ehtiyat üçün. SVG və ya şəffaf PNG.", svg: true },
   "logo-slogan-reversed": { file: "logo-slogan-reversed.svg", label: "Şüarlı logo (tünd fon)", help: "Hazırda saytda istifadə olunmur (ehtiyat). SVG və ya şəffaf PNG.", dark: true, svg: true },
+  "logo-square": { file: "logo-square.png", label: "Google üçün loqo (kvadrat)", help: "Google axtarışında şirkət loqosu kimi göstərilir. Kvadrat PNG, ağ fonda, ən azı 512×512 (tövsiyə: 1200×1200).", svg: false },
   og: { file: "og.png", label: "Paylaşım şəkli: AZ (sosial şəbəkələr)", help: "Azərbaycan dilindəki səhifələrin linki Facebook, LinkedIn, WhatsApp və s.-də paylaşılanda görünür. PNG və ya JPG, 1200×630.", svg: false },
   "og-en": { file: "og-en.png", label: "Paylaşım şəkli: EN", help: "İngilis dilindəki səhifələrin linki paylaşılanda görünür. PNG və ya JPG, 1200×630.", svg: false },
   "og-ru": { file: "og-ru.png", label: "Paylaşım şəkli: RU", help: "Rus dilindəki səhifələrin linki paylaşılanda görünür. PNG və ya JPG, 1200×630.", svg: false },

@@ -14,6 +14,7 @@ import { hashPassword, verifyPassword } from "@/lib/password";
 import { columnsOf, LOCALES, resources, SETTING_KEYS } from "@/lib/admin/resources";
 import { LINK_ERROR, safeLink } from "@/lib/url";
 import { sanitizeSvg } from "@/lib/svg";
+import { pathsFor, pingIndexNow } from "@/lib/indexnow";
 
 /** Settings that are links (validated on save, see src/lib/url.ts). */
 const SETTING_LINKS: [string, string][] = [["map_url", "Xəritə linki"], ["linkedin", "LinkedIn"], ["facebook", "Facebook"], ["instagram", "Instagram"], ["x", "X (Twitter)"]];
@@ -215,6 +216,7 @@ export async function saveResource(key: string, id: number | null, formData: For
   }
 
   const cols = columnsOf(r);
+  pingIndexNow(pathsFor(key, typeof values.slug === "string" ? values.slug : undefined));
   if (id) {
     run(`UPDATE ${r.table} SET ${cols.map((c) => `${c} = ?`).join(", ")} WHERE id = ?`, ...cols.map((c) => values[c]), id);
     back(editUrl, { saved: "1" });
@@ -236,6 +238,8 @@ export async function togglePublished(key: string, id: number) {
   const r = resources[key];
   if (!r) redirect("/admin");
   run(`UPDATE ${r.table} SET published = 1 - published WHERE id = ?`, id);
+  const row = r.fields.some((f) => f.name === "slug") ? get<{ slug: string }>(`SELECT slug FROM ${r.table} WHERE id = ?`, id) : undefined;
+  pingIndexNow(pathsFor(key, row?.slug));
   redirect(`/admin/${key}`);
 }
 

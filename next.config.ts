@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
       { source: "/employees", destination: "/az/about", permanent: true },
       { source: "/list", destination: "/az/news", permanent: true },
       { source: "/brandings", destination: "/az", permanent: true },
+      // old logo, icons and app manifest (search engines and old bookmarks still ask for them)
+      { source: "/img/cyberPointLogo.png", destination: "/brand/logo-square.png", permanent: true },
+      { source: "/img/favicon/:file*", destination: "/brand/icon-512.png", permanent: true },
+      { source: "/manifest.json", destination: "/manifest.webmanifest", permanent: true },
+      { source: "/Error/NotFound404", destination: "/az", permanent: true },
     ];
   },
   async headers() {

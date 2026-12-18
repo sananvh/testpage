@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: P) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
   const n = getNewsItem(slug, locale);
-  return n ? meta(locale, `/news/${slug}`, n.title, n.body.slice(0, 160), n.image || undefined, { type: "article", publishedTime: n.date }) : {};
+  return n ? meta(locale, `/news/${slug}`, n.title, n.body.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/^##\s+/gm, "").slice(0, 400), n.image || undefined, { type: "article", publishedTime: n.date }) : {};
 }
 
 export default async function ArticlePage({ params }: P) {

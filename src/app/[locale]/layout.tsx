@@ -57,6 +57,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       : { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/icon.svg", type: "image/svg+xml" }], apple: "/brand/apple-touch-icon.png" },
     manifest: "/manifest.webmanifest",
+    // Search Console / Bing Webmaster Tools / Yandex ownership codes, set in .env
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined,
+      yandex: process.env.YANDEX_VERIFICATION?.trim() || undefined,
+      other: process.env.BING_SITE_VERIFICATION?.trim() ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION.trim() } : undefined,
+    },
     other: { "ai-content-index": "/llms.txt" },
   };
 }

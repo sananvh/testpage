@@ -1,7 +1,7 @@
 const az = {
   meta: {
     title: "Cyberpoint — Kibertəhlükəsizlik xidmətləri və həlləri",
-    description: "Cyberpoint: 24/7 SOC, nüfuzetmə sınaqları, kibertəhlükəsizlik tədqiqatı, audit və aparıcı istehsalçıların kibertəhlükəsizlik məhsulları. Özəl və dövlət sektoru üçün etibarlı tərəfdaş.",
+    description: "Cyberpoint — Bakıda kibertəhlükəsizlik şirkəti: 24/7 SOC, nüfuzetmə sınaqları, insidentlərin araşdırılması, audit və aparıcı istehsalçıların həlləri.",
   },
   nav: {
     faq: "Tez-tez verilən suallar", home: "Ana səhifə", services: "Xidmətlər", products: "Məhsullar", partners: "Tərəfdaşlar", clients: "Müştərilər",
