@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { all } from "@/lib/db";
+import { all, get } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { firstParam, type SearchParams } from "@/lib/params";
 import { chatRef } from "@/lib/assistant/session";
@@ -19,6 +19,14 @@ export default async function ChatsPage({ searchParams }: { searchParams: Promis
   }
   const rows = all<Row>("SELECT * FROM assistant_chats ORDER BY updated_at DESC LIMIT 300");
   const ai = Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+  let status: { ok: boolean; at: string; model: string; error: string } | null = null;
+  try {
+    const v = get<{ value: string }>("SELECT value FROM settings WHERE key = 'assistant_ai_status'")?.value;
+    status = v ? JSON.parse(v) : null;
+  } catch {
+    status = null;
+  }
+  const when = (iso: string) => new Date(iso).toLocaleString("az-AZ", { timeZone: "Asia/Baku" });
   return (
     <>
       <div className="head">
@@ -32,6 +40,18 @@ export default async function ChatsPage({ searchParams }: { searchParams: Promis
           ANTHROPIC_API_KEY qurulmayıb: köməkçi sadə rejimdə işləyir (səhifə keçidləri və hazır cavablar). Tam AI cavabları üçün serverdə açarı əlavə edin.
         </p>
       )}
+      {ai && status?.ok && (
+        <p className="alert alert-ok">
+          Tam AI rejimi işləyir ({status.model}). Son uğurlu AI cavabı: {when(status.at)}.
+        </p>
+      )}
+      {ai && status && !status.ok && (
+        <p className="alert alert-warn">
+          Son AI sorğusu alınmadı ({when(status.at)}, model {status.model}), köməkçi sadə rejimdə cavab verdi. Xəta: {status.error || "naməlum"}.
+          Açarı, Anthropic hesabındakı krediti və modelin adını yoxlayın.
+        </p>
+      )}
+      {ai && !status && <p className="alert">ANTHROPIC_API_KEY qurulub. AI rejiminin vəziyyəti ilk sualdan sonra burada görünəcək.</p>}
       {deleted && <p className="alert alert-ok">Silindi.</p>}
       <div className="card table-wrap" style={{ padding: 0 }}>
         {rows.length === 0 ? (

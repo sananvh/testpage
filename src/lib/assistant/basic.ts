@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getProducts, getServices, getSettings } from "@/lib/content";
 import type { AssistantAction } from "./tools";
+import { requestedLocale } from "./language";
 
 /**
  * Basic mode: works without an API key. Recognises navigation, theme and language commands
@@ -75,9 +76,10 @@ export function basicReply(text: string, locale: Locale): { text: string; action
   const replies: string[] = [];
 
   // Language
-  const lang: Locale | null = /english|ingilis|англ/.test(q) ? "en" : /rus|русск|по-русски/.test(q) ? "ru" : /azərbaycan|azerbaijani|азерб/.test(q) ? "az" : null;
-  if (lang && lang !== locale && /dil|language|язык|switch|keç|переключ|danış|speak|говор|in |на /.test(q)) {
-    actions.push({ type: "language", locale: lang });
+  // (the route has usually switched the language already; the command is still confirmed)
+  const lang = requestedLocale(text);
+  if (lang) {
+    if (lang !== locale) actions.push({ type: "language", locale: lang });
     replies.push(T[lang].lang);
     locale = lang;
   }

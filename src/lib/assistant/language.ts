@@ -33,3 +33,25 @@ export function detectLocale(text: string): Locale | null {
   if (en > az) return "en";
   return null;
 }
+
+/**
+ * An explicit request to switch the site language ("saytın dilini rus dilinə dəyiş", "switch to English",
+ * "переключи на английский", "rusca danış"). Returns the requested language, or null when the message is not
+ * such a command. This wins over the language the message itself is written in.
+ */
+export function requestedLocale(text: string): Locale | null {
+  // "İ" lower-cases to "i" + a combining dot outside Turkic locales; drop the dot so "İngiliscə" matches
+  const q = text.toLowerCase().replace(/i\u0307/g, "i");
+  const target: Locale | null = /english|\bingilis|\binglis|англ/.test(q)
+    ? "en"
+    : /russian|\brus(ca|ça|\b|\s|ya|iya)|\brus dil|русск|по-русски|на русский/.test(q)
+      ? "ru"
+      : /azərbaycan(ca|ca| dil)|azerbaycan(ca| dil)|azerbaijani|\bazeri|азербайджанск/.test(q)
+        ? "az"
+        : null;
+  if (!target) return null;
+  const command =
+    /\bdil|language|switch|change|translate|\bkeç|çevir|dəyiş|deyis|danış|danis|speak|talk|answer|reply|cavab|язык|переключ|перевед|смени|измени|говори|отвечай|на (английский|русский|азербайджанский)/.test(q) ||
+    /^(english|in english|ingilis(cə|ce)?|rus(ca|ça)?|azərbaycan(ca)?|по-русски|по-английски|по-азербайджански|русский|английский|азербайджанский)[.!]?$/.test(q.trim());
+  return command ? target : null;
+}

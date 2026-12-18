@@ -7,6 +7,8 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/az";
 import { useNavigate } from "../motion/ViewTransitions";
 import { applyTheme } from "../layout/Theme";
+import { detectLocale, requestedLocale } from "@/lib/assistant/language";
+import { locales, localeLabels } from "@/i18n/config";
 import s from "./assistant.module.css";
 
 type Action =
@@ -16,7 +18,7 @@ type Action =
   | { type: "consultation"; ok: boolean };
 type Msg = { id: string; role: "user" | "assistant"; text: string; chips?: string[]; error?: boolean };
 type VoiceState = "idle" | "listening" | "thinking" | "speaking";
-type Stored = { sessionId: string; messages: Msg[]; open: boolean; mini?: boolean; voice: boolean; muted: boolean; mode?: "ai" | "basic" | null };
+type Stored = { sessionId: string; messages: Msg[]; open: boolean; mini?: boolean; voice: boolean; muted: boolean; mode?: "ai" | "basic" | null; speechLang?: Locale };
 /** Chips are stored as dictionary keys so they follow the language when the site switches. */
 const CHIP_KEYS = ["navigated", "themeChanged", "languageChanged", "consultationSent"] as const;
 type ChipKey = (typeof CHIP_KEYS)[number];
@@ -123,6 +125,13 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
   const [interim, setInterim] = useState("");
   const [muted, setMuted] = useState(false);
   const [notice, setNotice] = useState("");
+  /**
+   * The language the microphone listens in. Browsers cannot detect it themselves, so it follows the visitor:
+   * the language of their last message, a language command, a change of site language, or the AZ/EN/RU switch.
+   */
+  const [speechLang, setSpeechLang] = useState<Locale>(locale);
+  const speechLangRef = useRef<Locale>(locale);
+  speechLangRef.current = speechLang;
   const session = useRef("");
   const localeRef = useRef(locale);
   const recRef = useRef<Recognition | null>(null);
@@ -147,12 +156,21 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
       setVoice(st.voice);
       setMuted(st.muted);
       setMode(st.mode ?? null);
+      if (st.speechLang && (locales as readonly string[]).includes(st.speechLang)) setSpeechLang(st.speechLang);
     }
     setReady(true);
   }, []);
   useEffect(() => {
-    if (ready) save({ sessionId: session.current, messages: messages.slice(-60), open, mini, voice, muted, mode });
-  }, [ready, messages, open, mini, voice, muted, mode]);
+    if (ready) save({ sessionId: session.current, messages: messages.slice(-60), open, mini, voice, muted, mode, speechLang });
+  }, [ready, messages, open, mini, voice, muted, mode, speechLang]);
+
+  // A change of site language (header, menu or Aidan) moves the microphone to that language too
+  const lastLocale = useRef(locale);
+  useEffect(() => {
+    if (lastLocale.current === locale) return;
+    lastLocale.current = locale;
+    setSpeechLang(locale);
+  }, [locale]);
 
   // Tell the tab bar and the page layout what state the chat is in
   useEffect(() => {
@@ -286,7 +304,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
     window.speechSynthesis?.cancel();
     stopListening();
     const rec = new Ctor();
-    rec.lang = LANG_TAG[localeRef.current];
+    rec.lang = LANG_TAG[speechLangRef.current];
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
@@ -329,7 +347,7 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
     }
   }, [stopListening, t.micUnsupported, t.micDenied]);
 
-  const speak = useCallback((text: string, after?: () => void) => {
+  const speak = useCallback((text: string, after?: () => void, lang?: Locale) => {
     const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
     if (!synth || mutedRef.current || !text) {
       after?.();
@@ -337,7 +355,8 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
     }
     synth.cancel();
     const u = new SpeechSynthesisUtterance(plain(text));
-    const l = localeRef.current;
+    // read the reply in its own language (it may differ from the page the visitor is on)
+    const l = lang ?? detectLocale(text) ?? localeRef.current;
     u.lang = LANG_TAG[l];
     const voices = synth.getVoices();
     // Azerbaijani voices are rare; Turkish is the closest widely available fallback.
@@ -382,6 +401,9 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
       window.speechSynthesis?.cancel();
       setInput("");
       setNotice("");
+      // listen next time in the language the visitor used (or asked for)
+      const spoken = requestedLocale(text) ?? detectLocale(text);
+      if (spoken) setSpeechLang(spoken);
       const user: Msg = { id: uid(), role: "user", text };
       const reply: Msg = { id: uid(), role: "assistant", text: "", chips: [] };
       setMessages((m) => [...m, user, reply]);
@@ -419,7 +441,10 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
               patch((m) => ({ ...m, text: m.text + ev.delta }));
             } else if (ev.type === "action") {
               const a = ev.action as Action;
-              if (a.type === "language") pendingLocale = a.locale;
+              if (a.type === "language") {
+                pendingLocale = a.locale;
+                setSpeechLang(a.locale);
+              }
               if (a.type === "navigate") openedPath = a.path;
               const label = doAction(a);
               patch((m) => ({ ...m, chips: [...(m.chips ?? []), label] }));
@@ -449,10 +474,14 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
         if (target !== openedPath) navigate(target);
       };
       if (voiceRef.current && full) {
-        speak(full, () => {
-          switchLanguage();
-          if (voiceRef.current && !pendingLocale) window.setTimeout(listen, 250);
-        });
+        speak(
+          full,
+          () => {
+            switchLanguage();
+            if (voiceRef.current && !pendingLocale) window.setTimeout(listen, 250);
+          },
+          pendingLocale ?? undefined,
+        );
       } else {
         setVoiceState("idle");
         switchLanguage();
@@ -675,6 +704,13 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
                   </span>
                 </button>
                 <p className={s.voiceLabel}>{interim || stateLabel}</p>
+                <div className={s.langSeg} role="group" aria-label={t.speechLang}>
+                  {locales.map((l) => (
+                    <button key={l} type="button" aria-pressed={speechLang === l} disabled={voiceState === "listening"} onClick={() => setSpeechLang(l)}>
+                      {localeLabels[l]}
+                    </button>
+                  ))}
+                </div>
                 <div className={s.voiceTools}>
                   <button type="button" onClick={() => setMuted((m) => !m)} aria-pressed={muted}>
                     {muted ? t.unmuted : t.muted}
@@ -710,6 +746,16 @@ export default function Assistant({ locale, t }: { locale: Locale; t: Dictionary
                     }
                   }}
                 />
+                <button
+                  type="button"
+                  className={s.langBtn}
+                  onClick={() => setSpeechLang((l) => locales[(locales.indexOf(l) + 1) % locales.length])}
+                  title={`${t.speechLang}: ${localeLabels[speechLang]}`}
+                  aria-label={`${t.speechLang}: ${localeLabels[speechLang]}`}
+                  disabled={voiceState === "listening"}
+                >
+                  {localeLabels[speechLang]}
+                </button>
                 <button
                   type="button"
                   className={`${s.mic} ${voiceState === "listening" ? s.micOn : ""}`}

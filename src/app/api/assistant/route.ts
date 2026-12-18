@@ -3,7 +3,7 @@ import { locales, type Locale } from "@/i18n/config";
 import { clientIp, rateLimit, readBody } from "@/lib/security";
 import { get, run } from "@/lib/db";
 import { basicReply } from "@/lib/assistant/basic";
-import { detectLocale } from "@/lib/assistant/language";
+import { detectLocale, requestedLocale } from "@/lib/assistant/language";
 import { buildKnowledge } from "@/lib/assistant/knowledge";
 import { runTool, systemPrompt, TOOLS, type AssistantAction } from "@/lib/assistant/tools";
 import { chatCookie, chatToken, ownerHash, sameOwner } from "@/lib/assistant/session";
@@ -68,6 +68,12 @@ function parseTranscript(transcript: string): ChatTurn[] {
   } catch {
     return [];
   }
+}
+
+/** Last outcome of a Claude call, shown in the admin (AI chats) so a fallback to basic mode can be explained. */
+function recordAiStatus(ok: boolean, error = "") {
+  const value = JSON.stringify({ ok, at: new Date().toISOString(), model: MODEL, error: error.slice(0, 300) });
+  run("INSERT INTO settings (key, value) VALUES ('assistant_ai_status', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", value);
 }
 
 /** Counts AI calls per day in the database; returns false once the daily limit is reached. */
@@ -210,11 +216,12 @@ export async function POST(request: Request) {
         let mode: "ai" | "basic" = "basic";
         let reply = "";
         let consultation = false;
-        // Answer in the language the visitor writes in, and move the site to that language.
-        const written = detectLocale(message);
-        if (written && written !== locale) {
-          emit({ type: "action", action: { type: "language", locale: written } });
-          locale = written;
+        // A language command ("switch the site to Russian") decides the language; otherwise answer in the
+        // language the visitor writes or speaks in, and move the site to that language.
+        const target = requestedLocale(message) ?? detectLocale(message);
+        if (target && target !== locale) {
+          emit({ type: "action", action: { type: "language", locale: target } });
+          locale = target;
         }
         let finalLocale = locale;
 
@@ -224,8 +231,10 @@ export async function POST(request: Request) {
             ({ reply, consultation } = r);
             finalLocale = r.locale;
             mode = "ai";
+            recordAiStatus(true);
           } catch (err) {
             console.error("[assistant] Claude request failed:", err instanceof Anthropic.APIError ? `${err.status} ${err.message}` : err);
+            recordAiStatus(false, err instanceof Anthropic.APIError ? `${err.status ?? ""} ${err.message}` : err instanceof Error ? err.message : String(err));
             if (reply) {
               emit({ type: "error", code: "unavailable" });
             }
